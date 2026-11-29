@@ -16,4 +16,8 @@ public interface ArrowAccessor {
 
     @Accessor("baseDamage")
     double getTlmBaseDamage();
+
+    /** inGroundTime 是 protected，Molang 的 on_ground_time 要读它。 */
+    @Accessor("inGroundTime")
+    int tlmInGroundTime();
 }

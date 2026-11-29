@@ -23,6 +23,7 @@
     "accessor.CropBlockAccessor",
     "accessor.EntityAccessor",
     "accessor.FenceGateBlockAccessor",
+    "accessor.FishingHookAccessor",
     "accessor.LivingEntityAccessor"
   ],
   "client": [

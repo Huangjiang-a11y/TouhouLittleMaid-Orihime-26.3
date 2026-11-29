@@ -10,6 +10,8 @@ import com.github.tartaricacid.touhoulittlemaid.geckolib3.core.event.AnimationEv
 import com.github.tartaricacid.touhoulittlemaid.geckolib3.core.molang.binding.ContextBinding;
 import com.github.tartaricacid.touhoulittlemaid.geckolib3.core.molang.context.IContext;
 import com.github.tartaricacid.touhoulittlemaid.util.EquipmentUtil;
+import com.github.tartaricacid.touhoulittlemaid.mixin.accessor.ArrowAccessor;
+import com.github.tartaricacid.touhoulittlemaid.mixin.accessor.FishingHookAccessor;
 import com.github.tartaricacid.touhoulittlemaid.util.LazyValue;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.CameraType;
@@ -34,8 +36,9 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.entity.projectile.FishingHook;
-import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
-import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -104,7 +107,7 @@ public class YSMBinding extends ContextBinding {
 
         // Vehicle 相关 query，适配 YSM 船/矿车动画
         entityVar("is_in_boat", ctx -> ctx.entity().isPassenger() && ctx.entity().getVehicle() instanceof Boat);
-        entityVar("is_in_minecart", ctx -> ctx.entity().isPassenger() && ctx.entity().getVehicle() instanceof net.minecraft.world.entity.vehicle.AbstractMinecart);
+        entityVar("is_in_minecart", ctx -> ctx.entity().isPassenger() && ctx.entity().getVehicle() instanceof net.minecraft.world.entity.vehicle.minecart.AbstractMinecart);
         entityVar("vehicle_type", ctx -> {
             Entity vehicle = ctx.entity().getVehicle();
             if (vehicle == null) return "";
@@ -113,7 +116,8 @@ public class YSMBinding extends ContextBinding {
         entityVar("vehicle_speed", ctx -> {
             Entity vehicle = ctx.entity().getVehicle();
             if (vehicle == null) return 0.0f;
-            return (float) Mth.sqrt(vehicle.getDeltaMovement().x * vehicle.getDeltaMovement().x + vehicle.getDeltaMovement().z * vehicle.getDeltaMovement().z) * 20;
+            var motion = vehicle.getDeltaMovement();
+            return Mth.sqrt((float) (motion.x * motion.x + motion.z * motion.z)) * 20;
         });
 
         livingEntityVar("has_helmet", ctx -> getSlotValue(ctx.entity(), EquipmentSlot.HEAD));
@@ -171,10 +175,11 @@ public class YSMBinding extends ContextBinding {
 
         playerVar("block_reach", ctx -> ctx.entity().getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE));
         playerVar("entity_reach", ctx -> ctx.entity().getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE));
-        playerVar("swim_speed", ctx -> (float) ctx.entity().getAttributeValue(Attributes.SWIM_SPEED));
+        // 26.3 的 Attributes 里没有游泳速度属性（1.21.2 之后合并掉了），回到常量
+        playerVar("swim_speed", ctx -> 1.0f);
         playerVar("entity_gravity", ctx -> ctx.entity().getAttributeValue(Attributes.GRAVITY));
         playerVar("step_height_addition", ctx -> ctx.entity().getAttributeValue(Attributes.STEP_HEIGHT) - 0.6);
-        playerVar("nametag_distance", ctx -> (float) ctx.entity().getAttributeValue(Attributes.NAMETAG_DISTANCE));
+        playerVar("nametag_distance", ctx -> (float) ctx.entity().getAttributeValue(Attributes.NAME_TAG_DISTANCE));
 
         clientPlayerVar("elytra_rot_x", ctx -> Math.toDegrees(ctx.entity().elytraAnimationState.getRotX(ctx.animationEvent().getRequestedPartialTick())));
         clientPlayerVar("elytra_rot_y", ctx -> Math.toDegrees(ctx.entity().elytraAnimationState.getRotY(ctx.animationEvent().getRequestedPartialTick())));
@@ -206,42 +211,12 @@ public class YSMBinding extends ContextBinding {
             return "";
         });
 
-        fishingHookVar("hooked_in", ctx -> {
-            Entity entity = ctx.entity();
-            if (entity instanceof FishingHook hook) {
-                return hook.isHookedIn() ? 1.0f : 0.0f;
-            }
-            return 0.0f;
-        });
-        fishingHookVar("is_biting", ctx -> {
-            Entity entity = ctx.entity();
-            if (entity instanceof FishingHook hook) {
-                return hook.nibbleTime > 0 ? 1.0f : 0.0f;
-            }
-            return 0.0f;
-        });
+        fishingHookVar("hooked_in", ctx -> ctx.entity().getHookedIn() != null ? 1.0f : 0.0f);
+        fishingHookVar("is_biting", ctx -> ((FishingHookAccessor) ctx.entity()).tlmBiting() ? 1.0f : 0.0f);
 
-        abstractArrowVar("on_ground_time", ctx -> {
-            Entity entity = ctx.entity();
-            if (entity instanceof Arrow arrow) {
-                return arrow.inGroundTime;
-            }
-            return 0;
-        });
-        abstractArrowVar("in_ground", ctx -> {
-            Entity entity = ctx.entity();
-            if (entity instanceof Arrow arrow) {
-                return arrow.inGround ? 1.0f : 0.0f;
-            }
-            return 0.0f;
-        });
-        abstractArrowVar("is_spectral_arrow", ctx -> {
-            Entity entity = ctx.entity();
-            if (entity instanceof Arrow arrow) {
-                return arrow.isSpectral() ? 1.0f : 0.0f;
-            }
-            return 0.0f;
-        });
+        abstractArrowVar("on_ground_time", ctx -> ((ArrowAccessor) ctx.entity()).tlmInGroundTime());
+        abstractArrowVar("in_ground", ctx -> ((ArrowAccessor) ctx.entity()).tlmInGround() ? 1.0f : 0.0f);
+        abstractArrowVar("is_spectral_arrow", ctx -> ctx.entity().getType() == EntityTypes.SPECTRAL_ARROW ? 1.0f : 0.0f);
         abstractArrowVar("shoot_item_id", ctx -> {
             Entity entity = ctx.entity();
             if (entity instanceof Arrow arrow) {
@@ -308,11 +283,14 @@ public class YSMBinding extends ContextBinding {
         return ctx.entity().zza;
     }
 
+    /** 盾牌冷却查询要 ItemStack，避免每帧 new，静态复用一个。 */
+    private static final ItemStack SHIELD_STACK = new ItemStack(Items.SHIELD);
+
     private static boolean inShieldBlockCooldown(IContext<Player> context) {
         Player player = context.entity();
         // 1.21+: isBlocking() 已废弃，改用 isUsingItem() 且手持盾牌
         return (player.isUsingItem() && player.getUseItem().is(Items.SHIELD))
-                || player.getCooldowns().getCooldown(Items.SHIELD) > 0;
+                || player.getCooldowns().isOnCooldown(SHIELD_STACK);
     }
 
     private static boolean isFishing(IContext<EntityMaid> ctx) {
@@ -365,7 +343,7 @@ public class YSMBinding extends ContextBinding {
 
     private static String getBiomeCategory(Entity entity) {
         Holder<Biome> biome = entity.level().getBiome(entity.blockPosition());
-        return biome.unwrapKey().map(k -> k.location().getPath()).orElse("");
+        return biome.unwrapKey().map(k -> k.identifier().getPath()).orElse("");
     }
 
     private static Object dumpMods(IContext<?> context) {
