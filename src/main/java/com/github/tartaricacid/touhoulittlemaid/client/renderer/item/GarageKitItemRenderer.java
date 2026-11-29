@@ -4,6 +4,8 @@ import com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid;
 import com.github.tartaricacid.touhoulittlemaid.api.client.render.MaidRenderState;
 import com.github.tartaricacid.touhoulittlemaid.client.model.bedrock.SimpleBedrockModel;
 import com.github.tartaricacid.touhoulittlemaid.client.renderer.blockentity.state.GarageKitRenderState;
+import com.github.tartaricacid.touhoulittlemaid.client.renderer.entity.state.EntityMaidRenderState;
+import com.github.tartaricacid.touhoulittlemaid.client.renderer.entity.state.ModelType;
 import com.github.tartaricacid.touhoulittlemaid.client.resource.bedrock.InternalBedrockModelRegistry;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.github.tartaricacid.touhoulittlemaid.init.InitEntities;
@@ -106,10 +108,17 @@ public class GarageKitItemRenderer implements SpecialModelRenderer<GarageKitRend
             }
         });
         if (state.entityRenderState != null && currentLevel != null) {
-            if (STATE_CACHE.size() >= CACHE_LIMIT) {
-                STATE_CACHE.clear();
+            // Gecko 模型（酒狐系等）不能跨帧缓存：GeckoLib 的骨骼状态是从 AnimatableEntity 里按
+            // 渲染上下文取用的池化 GeoModelState，而实体缓存让所有手办共用同一个 AnimatableEntity，
+            // 之后任意一次提取都会改写这些池对象。缓存下来的状态就会指到别人的骨骼、或被清空，
+            // 表现为模型根本不显示（只剩底座）。这类模型每帧重提取。
+            if (!(state.entityRenderState instanceof EntityMaidRenderState maidState
+                    && maidState.modelType == ModelType.GECKO)) {
+                if (STATE_CACHE.size() >= CACHE_LIMIT) {
+                    STATE_CACHE.clear();
+                }
+                STATE_CACHE.put(data, state);
             }
-            STATE_CACHE.put(data, state);
         }
         return state;
     }

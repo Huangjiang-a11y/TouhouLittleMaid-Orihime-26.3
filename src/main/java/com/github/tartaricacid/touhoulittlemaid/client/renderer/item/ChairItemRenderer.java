@@ -1,6 +1,8 @@
 package com.github.tartaricacid.touhoulittlemaid.client.renderer.item;
 
 import com.github.tartaricacid.touhoulittlemaid.client.renderer.item.state.ChairRenderRenderState;
+import com.github.tartaricacid.touhoulittlemaid.client.renderer.entity.state.EntityChairRenderState;
+import com.github.tartaricacid.touhoulittlemaid.client.renderer.entity.state.ModelType;
 import com.github.tartaricacid.touhoulittlemaid.client.resource.loader.CustomPackLoader;
 import com.github.tartaricacid.touhoulittlemaid.entity.item.EntityChair;
 import com.github.tartaricacid.touhoulittlemaid.item.ItemChair;
@@ -87,10 +89,15 @@ public class ChairItemRenderer implements SpecialModelRenderer<ChairRenderRender
         state.entityRenderState = dispatcher.extractEntity(chair, 0);
 
         if (state.entityRenderState != null) {
-            if (STATE_CACHE.size() >= CACHE_LIMIT) {
-                STATE_CACHE.clear();
+            // 同 GarageKitItemRenderer：Gecko 模型的骨骼走 AnimatableEntity 的池化状态，
+            // 跨帧缓存会指到别人的骨骼或被清空，模型直接不显示。这类椅子每帧重提取。
+            if (!(state.entityRenderState instanceof EntityChairRenderState chairState
+                    && chairState.modelType == ModelType.GECKO)) {
+                if (STATE_CACHE.size() >= CACHE_LIMIT) {
+                    STATE_CACHE.clear();
+                }
+                STATE_CACHE.put(modelId, state);
             }
-            STATE_CACHE.put(modelId, state);
         }
         return state;
     }
