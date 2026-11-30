@@ -16,6 +16,7 @@
     "ParrotMixin",
     "PersistentEntitySectionManagerMixin",
     "PlayerMixin",
+    "SpecialModelWrapperMixin",
     "StructureTemplateMixin",
     "SweetBerryBushBlockMixin",
     "ThrownTridentMixin",
@@ -24,6 +25,7 @@
     "accessor.EntityAccessor",
     "accessor.FenceGateBlockAccessor",
     "accessor.FishingHookAccessor",
+    "accessor.ItemStackRenderStateAccessor",
     "accessor.LivingEntityAccessor"
   ],
   "client": [
