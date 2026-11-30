@@ -6,6 +6,7 @@ import com.github.tartaricacid.touhoulittlemaid.client.gui.entity.detail.MaidMod
 import com.github.tartaricacid.touhoulittlemaid.client.gui.entity.model.AbstractModelGui;
 import com.github.tartaricacid.touhoulittlemaid.client.resource.loader.CustomPackLoader;
 import com.github.tartaricacid.touhoulittlemaid.client.resource.pojo.MaidModelInfo;
+import com.github.tartaricacid.touhoulittlemaid.client.util.PreviewRenderStateCache;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.github.tartaricacid.touhoulittlemaid.util.EntityCacheUtil;
 import com.github.tartaricacid.touhoulittlemaid.util.migrate.ScreenUtil;
@@ -13,6 +14,7 @@ import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.Level;
@@ -120,25 +122,44 @@ public class ModelSwitcherModelGui extends AbstractModelGui<EntityMaid, MaidMode
             return;
         }
 
-        EntityMaid maid = EntityCacheUtil.getMaid(world, EntitySpawnReason.COMMAND);
+        String modelId = modelItem.getEasterEgg() != null ? EASTER_EGG_MODEL : modelItem.getModelId().toString();
+        // 每个模型一份预览实体：GeckoLib 的渲染数据按实体实例池化，共用一个实例会互相污染
+        EntityMaid maid = EntityCacheUtil.getMaidPreview(modelId, world);
         maid.renderState = MaidRenderState.GUI;
 
         clearMaidDataResidue(maid, false);
-        if (modelItem.getEasterEgg() != null) {
-            maid.setModelId(EASTER_EGG_MODEL);
-        } else {
-            maid.setModelId(modelItem.getModelId().toString());
+        maid.setModelId(modelId);
+
+        int x1 = posX - 10;
+        int y1 = posY - 32;
+        int x2 = posX + 10;
+        int y2 = posY + 12;
+        int scale = (int) (12 * modelItem.getRenderItemScale());
+        float yOffset = 0.1F;
+        float mouseX = posX + 25;
+        float mouseY = posY + 5;
+
+        boolean gecko = CustomPackLoader.MAID_MODELS.getInfo(modelId)
+                .map(MaidModelInfo::isGeckoModel).orElse(false);
+        if (gecko) {
+            // Gecko 的渲染数据在 submit 里画完就 close，活不过一帧，只能每帧重新提取
+            InventoryScreen.extractEntityInInventoryFollowsMouse(
+                    graphics, x1, y1, x2, y2, scale, yOffset, mouseX, mouseY, maid);
+            return;
         }
-        InventoryScreen.extractEntityInInventoryFollowsMouse(
-                graphics,
-                posX - 10,
-                posY - 32,
-                posX + 10,
-                posY + 12,
-                (int) (12 * modelItem.getRenderItemScale()),
-                0.1F,
-                posX + 25,
-                posY + 5,
-                maid);
+
+        // 基岩模型：渲染状态是值拷贝，按 modelId 缓存，省掉每帧的 extract
+        EntityRenderState state = PreviewRenderStateCache.getOrExtract("maid|" + modelId, world,
+                () -> {
+                    EntityRenderState fresh = Screens.getMinecraft(this).getEntityRenderDispatcher()
+                            .extractEntity(maid, 1.0F);
+                    fresh.shadowPieces.clear();
+                    fresh.outlineColor = 0;
+                    return fresh;
+                },
+                s -> true);
+        if (state != null) {
+            PreviewRenderStateCache.drawFollowsMouse(graphics, x1, y1, x2, y2, scale, yOffset, mouseX, mouseY, state);
+        }
     }
 }

@@ -23,6 +23,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiFunction;
+import java.util.function.Supplier;
 
 public final class EntityCacheUtil {
     private static final AtomicInteger PREVIEW_ENTITY_ID = new AtomicInteger(-10000);
@@ -39,6 +40,13 @@ public final class EntityCacheUtil {
      * 女仆实体缓存，用于物品形态的手办，因为如果共用一个实体，会导致 GeckoLib 动画渲染错误
      */
     public static final Cache<ItemStack, EntityMaid> GARAGE_KIT_CACHE = CacheBuilder.newBuilder().expireAfterAccess(10, TimeUnit.SECONDS).build();
+    /**
+     * 预览实体按模型 id 各存一个：GeckoLib 的渲染数据按实体实例池化，共用一个实例会互相污染。
+     */
+    public static final Cache<String, EntityMaid> MAID_PREVIEW_CACHE = CacheBuilder.newBuilder()
+            .expireAfterAccess(10, TimeUnit.SECONDS).maximumSize(512).build();
+    public static final Cache<String, EntityChair> CHAIR_PREVIEW_CACHE = CacheBuilder.newBuilder()
+            .expireAfterAccess(10, TimeUnit.SECONDS).maximumSize(512).build();
     private static ResourceKey<Level> dimAt;
 
     public static EntityMaid getMaid(Level level, EntitySpawnReason reason) {
@@ -64,6 +72,52 @@ public final class EntityCacheUtil {
             entity.setId(PREVIEW_ENTITY_ID.getAndDecrement());
             return entity;
         }
+    }
+
+    public static EntityMaid getMaidPreview(String modelId, Level level) {
+        return getCachedPreview(MAID_PREVIEW_CACHE, modelId, level, () -> new EntityMaid(level));
+    }
+
+    public static EntityChair getChairPreview(String modelId, Level level) {
+        return getCachedPreview(CHAIR_PREVIEW_CACHE, modelId, level, () -> new EntityChair(level));
+    }
+
+    /** 手办按物品一份实体（上游本就有这个缓存，之前移植时没接上手办物品渲染器）。 */
+    public static EntityMaid getGarageKitMaid(ItemStack stack, Level level) {
+        try {
+            return GARAGE_KIT_CACHE.get(stack, () -> {
+                EntityMaid maid = new EntityMaid(level);
+                maid.setId(PREVIEW_ENTITY_ID.getAndDecrement());
+                return maid;
+            });
+        } catch (ExecutionException e) {
+            TouhouLittleMaid.LOGGER.error("Failed to create preview entity", e);
+            EntityMaid maid = new EntityMaid(level);
+            maid.setId(PREVIEW_ENTITY_ID.getAndDecrement());
+            return maid;
+        }
+    }
+
+    private static <E extends Entity> E getCachedPreview(Cache<String, E> cache, String key, Level level,
+                                                       Supplier<E> factory) {
+        try {
+            return cache.get(key, () -> {
+                E entity = factory.get();
+                entity.setId(PREVIEW_ENTITY_ID.getAndDecrement());
+                return entity;
+            });
+        } catch (ExecutionException e) {
+            TouhouLittleMaid.LOGGER.error("Failed to create preview entity", e);
+            E entity = factory.get();
+            entity.setId(PREVIEW_ENTITY_ID.getAndDecrement());
+            return entity;
+        }
+    }
+
+    public static void clearPreviewEntityCaches() {
+        MAID_PREVIEW_CACHE.invalidateAll();
+        CHAIR_PREVIEW_CACHE.invalidateAll();
+        GARAGE_KIT_CACHE.invalidateAll();
     }
 
     public static EntityMaid getMaidInStatue(long key, Level level) throws ExecutionException {
@@ -111,6 +165,7 @@ public final class EntityCacheUtil {
             if (!dim.equals(dimAt)) {
                 dimAt = dim;
                 EntityCacheUtil.ENTITY_CACHE.invalidateAll();
+                clearPreviewEntityCaches();
             }
         }
     }

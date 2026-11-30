@@ -2,6 +2,7 @@ package com.github.tartaricacid.touhoulittlemaid.client.renderer.item;
 
 import com.github.tartaricacid.touhoulittlemaid.client.renderer.item.state.ChairRenderRenderState;
 import com.github.tartaricacid.touhoulittlemaid.client.renderer.entity.state.EntityChairRenderState;
+import com.github.tartaricacid.touhoulittlemaid.client.util.PreviewRenderStateCache;
 import com.github.tartaricacid.touhoulittlemaid.client.renderer.entity.state.ModelType;
 import com.github.tartaricacid.touhoulittlemaid.client.resource.loader.CustomPackLoader;
 import com.github.tartaricacid.touhoulittlemaid.entity.item.EntityChair;
@@ -21,8 +22,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.joml.Vector3fc;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.function.Consumer;
 
 /**
@@ -39,18 +38,16 @@ public class ChairItemRenderer implements SpecialModelRenderer<ChairRenderRender
      */
     private static final String DEFAULT_CHAIR_ID = "touhou_little_maid:cushion";
 
-    // 26.3 把带 SpecialModelRenderer 的物品一并标成 animated，界面里每帧都会重调
-    // extractArgument；不缓存就是每帧重建一次实体渲染状态。椅子只有 modelId 一个变量，
-    // 按它缓存即可。资源包重载/换世界时清空（见 clearCache 与 CustomPackReloadListener）。
-    private static final int CACHE_LIMIT = 128;
-    private static final Map<String, ChairRenderRenderState> STATE_CACHE = new HashMap<>();
-    private static Level cachedLevel;
-
     public ChairItemRenderer() {
     }
 
     /**
-     * 仿照 {@code EntityChairRenderer.extractRenderState} 提取模型、纹理数据到渲染状态
+     * 仿照 {@code EntityChairRenderer.extractRenderState} 提取模型、纹理数据到渲染状态。
+     * <p>
+     * 26.3 把带 SpecialModelRenderer 的物品一并标成 animated，界面里每帧都会重调这里；
+     * 渲染状态本身（基岩模型）没有借用对象，交给 {@link PreviewRenderStateCache} 按 modelId 缓存。
+     * Gecko 椅子的渲染数据一提交就被 close，缓存拿到的会是空壳，所以由缓存组件自己标成
+     * 不可缓存、每次重新提取。
      */
     @Override
     public ChairRenderRenderState extractArgument(ItemStack stack) {
@@ -62,18 +59,9 @@ public class ChairItemRenderer implements SpecialModelRenderer<ChairRenderRender
         if (level == null) {
             return new ChairRenderRenderState();
         }
-        if (level != cachedLevel) {
-            clearCache();
-            cachedLevel = level;
-        }
 
         ItemChair.Data data = ItemChair.getData(stack);
         String modelId = data.modelId();
-
-        ChairRenderRenderState cached = STATE_CACHE.get(modelId);
-        if (cached != null) {
-            return cached;
-        }
 
         ChairRenderRenderState state = new ChairRenderRenderState();
         state.modelId = modelId;
@@ -82,30 +70,22 @@ public class ChairItemRenderer implements SpecialModelRenderer<ChairRenderRender
                 info -> state.renderItemScale = info.getRenderItemScale()
         );
 
-        EntityChair chair = EntityCacheUtil.getChair(level, EntitySpawnReason.LOAD);
+        // 每个 modelId 一份实体：Gecko 的渲染数据按实体实例池化，共用一个实例会互相污染
+        EntityChair chair = EntityCacheUtil.getChairPreview(modelId, level);
         chair.setModelId(modelId);
 
         EntityRenderDispatcher dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
-        state.entityRenderState = dispatcher.extractEntity(chair, 0);
-
-        if (state.entityRenderState != null) {
-            // 同 GarageKitItemRenderer：Gecko 模型的骨骼走 AnimatableEntity 的池化状态，
-            // 跨帧缓存会指到别人的骨骼或被清空，模型直接不显示。这类椅子每帧重提取。
-            if (!(state.entityRenderState instanceof EntityChairRenderState chairState
-                    && chairState.modelType == ModelType.GECKO)) {
-                if (STATE_CACHE.size() >= CACHE_LIMIT) {
-                    STATE_CACHE.clear();
-                }
-                STATE_CACHE.put(modelId, state);
-            }
-        }
+        state.entityRenderState = PreviewRenderStateCache.getOrExtract("chair|" + modelId, level,
+                () -> dispatcher.extractEntity(chair, 0),
+                s -> !(s instanceof EntityChairRenderState chairState
+                        && chairState.modelType == ModelType.GECKO));
         return state;
     }
 
     /** 资源包重载会换掉椅子模型与实体渲染器，缓存的实体渲染状态必须作废。 */
     public static void clearCache() {
-        STATE_CACHE.clear();
-        cachedLevel = null;
+        PreviewRenderStateCache.clear();
+        EntityCacheUtil.clearPreviewEntityCaches();
     }
 
     /**
