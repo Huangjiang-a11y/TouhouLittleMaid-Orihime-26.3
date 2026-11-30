@@ -22,17 +22,17 @@ public class ClientTickEvent {
         tickCount++;
         refreshRate = (int) client.getWindow().getActiveVideoMode().getRefreshRate();
         // 一次性探针：确认这 19 张物品纹理有没有被登记成动画 sprite（诊断完就删）
-        if (!spriteDebugDone && tickCount % 60 == 0) {
-            spriteDebugDone = true;
-            debugItemSprites();
+        // 图集在启动过程中才初始化，过早查会抛 "atlas is not initialized"，所以失败就下个周期再试
+        if (!spriteDebugDone && tickCount % 40 == 0 && tickCount > 40) {
+            spriteDebugDone = debugItemSprites();
         }
     }
 
-    private static void debugItemSprites() {
+    private static boolean debugItemSprites() {
         try {
             if (!(Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_ITEMS)
                     instanceof TextureAtlas atlas)) {
-                return;
+                return false;
             }
             int animated = ((TextureAtlasAccessor) atlas).tlm$animatedStates().size();
             StringBuilder sb = new StringBuilder();
@@ -47,8 +47,12 @@ public class ClientTickEvent {
             }
             TouhouLittleMaid.LOGGER.info("[tlm:sprite] items atlas animatedStates={} oursAnimated={}/19 {}",
                     animated, ours, sb);
+            return true;
+        } catch (IllegalStateException notReady) {
+            return false;
         } catch (Throwable t) {
             TouhouLittleMaid.LOGGER.error("[tlm:sprite] debug failed", t);
+            return true;
         }
     }
 
