@@ -26,7 +26,8 @@
     "accessor.FenceGateBlockAccessor",
     "accessor.FishingHookAccessor",
     "accessor.ItemStackRenderStateAccessor",
-    "accessor.LivingEntityAccessor"
+    "accessor.LivingEntityAccessor",
+    "accessor.TextureAtlasAccessor"
   ],
   "client": [
     "client.AvatarRendererMixin",
