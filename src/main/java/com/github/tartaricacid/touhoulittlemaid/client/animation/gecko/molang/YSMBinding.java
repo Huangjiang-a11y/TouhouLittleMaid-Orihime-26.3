@@ -283,14 +283,27 @@ public class YSMBinding extends ContextBinding {
         return ctx.entity().zza;
     }
 
-    /** 盾牌冷却查询要 ItemStack，避免每帧 new，静态复用一个。 */
-    private static final ItemStack SHIELD_STACK = new ItemStack(Items.SHIELD);
+    /**
+     * 盾牌冷却查询要 ItemStack，缓存一份避免每帧 new。
+     * <p>
+     * 但绝不能在类初始化时构造：YSMBinding 会在资源重载期间（GeckoLibCache#createMolangParser）
+     * 就被加载，那时物品组件还没绑定，{@code new ItemStack(Items.SHIELD)} 会抛
+     * "Components not bound yet"，直接把资源重载打挂（表现为进不了游戏）。
+     */
+    private static ItemStack shieldStack;
+
+    private static ItemStack shieldStack() {
+        if (shieldStack == null) {
+            shieldStack = new ItemStack(Items.SHIELD);
+        }
+        return shieldStack;
+    }
 
     private static boolean inShieldBlockCooldown(IContext<Player> context) {
         Player player = context.entity();
         // 1.21+: isBlocking() 已废弃，改用 isUsingItem() 且手持盾牌
         return (player.isUsingItem() && player.getUseItem().is(Items.SHIELD))
-                || player.getCooldowns().isOnCooldown(SHIELD_STACK);
+                || player.getCooldowns().isOnCooldown(shieldStack());
     }
 
     private static boolean isFishing(IContext<EntityMaid> ctx) {
