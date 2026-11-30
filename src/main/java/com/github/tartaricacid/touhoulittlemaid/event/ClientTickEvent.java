@@ -38,12 +38,13 @@ public class ClientTickEvent {
             StringBuilder sb = new StringBuilder();
             int ours = 0;
             for (String name : ICON_DEBUG) {
-                boolean isAnimated = atlas.getSprite(Identifier.parse("touhou_little_maid:item/" + name))
-                        .contents().isAnimated();
+                var contents = atlas.getSprite(Identifier.parse("touhou_little_maid:item/" + name)).contents();
+                boolean isAnimated = contents.isAnimated();
                 if (isAnimated) {
                     ours++;
                 }
-                sb.append(name).append('=').append(isAnimated ? 'Y' : 'N').append(' ');
+                sb.append(name).append('=').append(isAnimated ? 'Y' : 'N')
+                        .append('/').append(isAnimated ? contents.getUniqueFrames().size() : 0).append(' ');
             }
             TouhouLittleMaid.LOGGER.info("[tlm:sprite] items atlas animatedStates={} oursAnimated={}/19 {}",
                     animated, ours, sb);
