@@ -1,9 +1,12 @@
 package com.github.tartaricacid.touhoulittlemaid.client.event;
 
 import com.github.tartaricacid.touhoulittlemaid.client.renderer.item.ChairItemRenderer;
+import com.github.tartaricacid.touhoulittlemaid.client.renderer.item.GameTimeCycleProperty;
 import com.github.tartaricacid.touhoulittlemaid.client.renderer.item.GarageKitItemRenderer;
 import com.github.tartaricacid.touhoulittlemaid.client.renderer.item.ReplaceableSpriteProperty;
+import com.github.tartaricacid.touhoulittlemaid.mixin.accessor.RangeSelectItemModelPropertiesAccessor;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
+import net.minecraft.resources.Identifier;
 import net.minecraft.client.renderer.special.SpecialModelRenderers;
 
 public class RegisterSpecialModelEvent {
@@ -24,5 +27,9 @@ public class RegisterSpecialModelEvent {
                 .put(ReplaceableSpriteProperty.REPLACE_TOTEM_TEXTURE, ReplaceableSpriteProperty.TOTEM_CODEC);
         ConditionalItemModelProperties.ID_MAPPER
                 .put(ReplaceableSpriteProperty.REPLACE_XP_BOTTLE_TEXTURE, ReplaceableSpriteProperty.XP_BOTTLE_CODEC);
+        // 动画图标用：range_dispatch 的取值来源，gameTime / frametime % frames
+        RangeSelectItemModelPropertiesAccessor.tlm$idMapper()
+                .put(Identifier.fromNamespaceAndPath("touhou_little_maid", "game_time_cycle"),
+                        GameTimeCycleProperty.CODEC);
     }
 }

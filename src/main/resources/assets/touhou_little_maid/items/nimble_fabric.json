@@ -1,6 +1,66 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "touhou_little_maid:item/nimble_fabric"
+    "type": "minecraft:range_dispatch",
+    "property": "touhou_little_maid:game_time_cycle",
+    "frametime": 4,
+    "frames": 8,
+    "entries": [
+      {
+        "threshold": 0.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/nimble_fabric_f00"
+        }
+      },
+      {
+        "threshold": 1.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/nimble_fabric_f00"
+        }
+      },
+      {
+        "threshold": 2.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/nimble_fabric_f01"
+        }
+      },
+      {
+        "threshold": 3.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/nimble_fabric_f02"
+        }
+      },
+      {
+        "threshold": 4.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/nimble_fabric_f03"
+        }
+      },
+      {
+        "threshold": 5.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/nimble_fabric_f04"
+        }
+      },
+      {
+        "threshold": 6.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/nimble_fabric_f05"
+        }
+      },
+      {
+        "threshold": 7.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/nimble_fabric_f06"
+        }
+      }
+    ]
   }
 }
