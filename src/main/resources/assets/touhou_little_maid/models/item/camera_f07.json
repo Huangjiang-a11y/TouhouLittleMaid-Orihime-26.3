@@ -2,6 +2,7 @@
   "gui_light": "front",
   "textures": {
     "particle": "touhou_little_maid:item/camera",
+    "layer0": "touhou_little_maid:item/camera",
     "0": "touhou_little_maid:item/camera"
   },
   "display": {
@@ -128,7 +129,7 @@
             16,
             128
           ],
-          "texture": "#0"
+          "texture": "#layer0"
         },
         "south": {
           "uv": [
@@ -137,7 +138,7 @@
             16,
             128
           ],
-          "texture": "#0"
+          "texture": "#layer0"
         }
       }
     }

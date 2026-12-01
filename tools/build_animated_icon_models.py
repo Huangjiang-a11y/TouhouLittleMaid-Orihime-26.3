@@ -53,14 +53,14 @@ def build(name):
         model_id = f'touhou_little_maid:item/{name}_f{f:02d}'
         model = {
             "gui_light": "front",
-            "textures": {"particle": tex, "0": tex},
+            "textures": {"particle": tex, "layer0": tex, "0": tex},
             "display": DISPLAY,
             "elements": [{
                 "from": [0, 0, 7.5],
                 "to": [16, 16, 8.5],
                 "faces": {
-                    "north": {"uv": [0, 16 * f, 16, 16 * (f + 1)], "texture": "#0"},
-                    "south": {"uv": [0, 16 * f, 16, 16 * (f + 1)], "texture": "#0"},
+                    "north": {"uv": [0, 16 * f, 16, 16 * (f + 1)], "texture": "#layer0"},
+                    "south": {"uv": [0, 16 * f, 16, 16 * (f + 1)], "texture": "#layer0"},
                 },
             }],
         }
