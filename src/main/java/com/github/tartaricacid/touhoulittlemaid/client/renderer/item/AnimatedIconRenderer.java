@@ -20,9 +20,11 @@ import net.minecraft.resources.Identifier;
  * 所以帧号由 {@link AnimatedIconItemModel} 写进 identity，换帧时才会重烘一次。
  */
 public class AnimatedIconRenderer implements SpecialModelRenderer<Integer> {
-    private static final float MIN_Z = 7.5F / 16.0F;
-    private static final float MAX_Z = 8.5F / 16.0F;
+    /** 模型空间是 0..16（渲染时由物品变换统一缩到 1/16），和 item/generated 的平面位置一致 */
+    private static final float MIN_Z = 7.5F;
+    private static final float MAX_Z = 8.5F;
 
+    private static boolean DEBUGGED;
     private final Identifier texture;
     private final int frames;
 
@@ -45,14 +47,20 @@ public class AnimatedIconRenderer implements SpecialModelRenderer<Integer> {
         float bottom = top + step;
         float u0 = sprite.getU0();
         float u1 = sprite.getU1();
+        if (!DEBUGGED) {
+            DEBUGGED = true;
+            com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid.LOGGER.info(
+                    "[tlm:icon] texture={} frame={} sprite={} u=[{},{}] v=[{},{}] step={}",
+                    this.texture, index, sprite.contents().name(), u0, u1, v0, sprite.getV1(), step);
+        }
 
         collector.submitCustomGeometry(poseStack, RenderTypes.itemCutout(TextureAtlas.LOCATION_ITEMS),
                 (pose, buffer) -> {
-                    buffer.addVertex(pose, 0.0F, 1.0F, MIN_Z).setColor(255, 255, 255, 255)
+                    buffer.addVertex(pose, 0.0F, 16.0F, MIN_Z).setColor(255, 255, 255, 255)
                             .setUv(u0, bottom).setLight(light).setOverlay(overlay).setNormal(pose, 0.0F, 0.0F, 1.0F);
-                    buffer.addVertex(pose, 1.0F, 1.0F, MIN_Z).setColor(255, 255, 255, 255)
+                    buffer.addVertex(pose, 16.0F, 16.0F, MIN_Z).setColor(255, 255, 255, 255)
                             .setUv(u1, bottom).setLight(light).setOverlay(overlay).setNormal(pose, 0.0F, 0.0F, 1.0F);
-                    buffer.addVertex(pose, 1.0F, 0.0F, MIN_Z).setColor(255, 255, 255, 255)
+                    buffer.addVertex(pose, 16.0F, 0.0F, MIN_Z).setColor(255, 255, 255, 255)
                             .setUv(u1, top).setLight(light).setOverlay(overlay).setNormal(pose, 0.0F, 0.0F, 1.0F);
                     buffer.addVertex(pose, 0.0F, 0.0F, MIN_Z).setColor(255, 255, 255, 255)
                             .setUv(u0, top).setLight(light).setOverlay(overlay).setNormal(pose, 0.0F, 0.0F, 1.0F);
@@ -74,7 +82,7 @@ public class AnimatedIconRenderer implements SpecialModelRenderer<Integer> {
     @Override
     public void getExtents(java.util.function.Consumer<org.joml.Vector3fc> consumer) {
         consumer.accept(new org.joml.Vector3f(0.0F, 0.0F, MIN_Z));
-        consumer.accept(new org.joml.Vector3f(1.0F, 1.0F, MAX_Z));
+        consumer.accept(new org.joml.Vector3f(16.0F, 16.0F, MAX_Z));
     }
 
     @Override

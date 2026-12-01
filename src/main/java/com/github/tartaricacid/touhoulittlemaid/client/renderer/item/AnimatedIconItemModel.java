@@ -14,6 +14,8 @@ import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4fc;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 /**
  * 动画图标的物品模型：自己算帧号，交给 {@link AnimatedIconRenderer} 画。
@@ -45,6 +47,8 @@ public class AnimatedIconItemModel implements ItemModel {
         state.appendModelIdentityElement(frame);
         ItemStackRenderState.LayerRenderState layer = state.newLayer();
         layer.setUsesBlockLight(false);
+        // 没有 extents 的物品层会被剔除掉，表现为「图标直接不显示」
+        layer.setExtents(() -> new Vector3fc[]{new Vector3f(0.0F, 0.0F, 7.5F), new Vector3f(16.0F, 16.0F, 8.5F)});
         layer.setupSpecialModel(this.renderer, frame);
     }
 
