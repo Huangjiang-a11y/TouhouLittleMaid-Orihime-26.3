@@ -1,6 +1,0 @@
-{
-  "parent": "item/generated",
-  "textures": {
-    "layer0": "touhou_little_maid:item/projectile_protect_bauble_f06"
-  }
-}

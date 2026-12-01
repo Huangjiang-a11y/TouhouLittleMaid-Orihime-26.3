@@ -4,82 +4,8 @@
     "cases": [
       {
         "model": {
-          "type": "minecraft:range_dispatch",
-          "property": "touhou_little_maid:game_time_cycle",
-          "frametime": 4,
-          "frames": 10,
-          "entries": [
-            {
-              "threshold": 0.0,
-              "model": {
-                "type": "minecraft:model",
-                "model": "touhou_little_maid:item/camera_f00"
-              }
-            },
-            {
-              "threshold": 1.0,
-              "model": {
-                "type": "minecraft:model",
-                "model": "touhou_little_maid:item/camera_f00"
-              }
-            },
-            {
-              "threshold": 2.0,
-              "model": {
-                "type": "minecraft:model",
-                "model": "touhou_little_maid:item/camera_f00"
-              }
-            },
-            {
-              "threshold": 3.0,
-              "model": {
-                "type": "minecraft:model",
-                "model": "touhou_little_maid:item/camera_f00"
-              }
-            },
-            {
-              "threshold": 4.0,
-              "model": {
-                "type": "minecraft:model",
-                "model": "touhou_little_maid:item/camera_f00"
-              }
-            },
-            {
-              "threshold": 5.0,
-              "model": {
-                "type": "minecraft:model",
-                "model": "touhou_little_maid:item/camera_f01"
-              }
-            },
-            {
-              "threshold": 6.0,
-              "model": {
-                "type": "minecraft:model",
-                "model": "touhou_little_maid:item/camera_f02"
-              }
-            },
-            {
-              "threshold": 7.0,
-              "model": {
-                "type": "minecraft:model",
-                "model": "touhou_little_maid:item/camera_f03"
-              }
-            },
-            {
-              "threshold": 8.0,
-              "model": {
-                "type": "minecraft:model",
-                "model": "touhou_little_maid:item/camera_f04"
-              }
-            },
-            {
-              "threshold": 9.0,
-              "model": {
-                "type": "minecraft:model",
-                "model": "touhou_little_maid:item/camera_f05"
-              }
-            }
-          ]
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/camera"
         },
         "when": [
           "gui"
