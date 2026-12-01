@@ -4,8 +4,10 @@
     "cases": [
       {
         "model": {
-          "type": "minecraft:model",
-          "model": "touhou_little_maid:item/camera"
+          "type": "touhou_little_maid:animated_icon",
+          "texture": "touhou_little_maid:item/camera",
+          "frames": 10,
+          "frametime": 4
         },
         "when": [
           "gui"

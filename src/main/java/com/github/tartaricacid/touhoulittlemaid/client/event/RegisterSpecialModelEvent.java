@@ -1,10 +1,13 @@
 package com.github.tartaricacid.touhoulittlemaid.client.event;
 
+import com.github.tartaricacid.touhoulittlemaid.client.renderer.item.AnimatedIconItemModel;
 import com.github.tartaricacid.touhoulittlemaid.client.renderer.item.ChairItemRenderer;
 import com.github.tartaricacid.touhoulittlemaid.client.renderer.item.GarageKitItemRenderer;
 import com.github.tartaricacid.touhoulittlemaid.client.renderer.item.ReplaceableSpriteProperty;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
+import com.github.tartaricacid.touhoulittlemaid.mixin.accessor.ItemModelsAccessor;
 import net.minecraft.client.renderer.special.SpecialModelRenderers;
+import net.minecraft.resources.Identifier;
 
 public class RegisterSpecialModelEvent {
     public static void registerSpecialModelRenderers() {
@@ -19,6 +22,13 @@ public class RegisterSpecialModelEvent {
      * 属性注册表是 LateBoundIdMapper，its codec 捕获的是活引用（idResolverCodec 用的是同一
      * 个 BiMap），所以可以在这里晚注册，不需要混入原版 bootstrap。
      */
+    /** 注册动画图标的物品模型类型（自写渲染器，不依赖贴图动画与拆帧资源）。 */
+    public static void registerItemModelTypes() {
+        ItemModelsAccessor.tlm$idMapper().put(
+                Identifier.fromNamespaceAndPath("touhou_little_maid", "animated_icon"),
+                AnimatedIconItemModel.Unbaked.CODEC);
+    }
+
     public static void registerItemModelProperties() {
         ConditionalItemModelProperties.ID_MAPPER
                 .put(ReplaceableSpriteProperty.REPLACE_TOTEM_TEXTURE, ReplaceableSpriteProperty.TOTEM_CODEC);
