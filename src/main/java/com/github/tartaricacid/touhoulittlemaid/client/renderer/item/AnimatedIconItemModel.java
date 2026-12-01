@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.resources.model.ResolvableModel;
+import net.minecraft.client.resources.model.cuboid.ItemTransform;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ItemOwner;
@@ -49,6 +50,9 @@ public class AnimatedIconItemModel implements ItemModel {
         layer.setUsesBlockLight(false);
         // 没有 extents 的物品层会被剔除掉，表现为「图标直接不显示」
         layer.setExtents(() -> new Vector3fc[]{new Vector3f(0.0F, 0.0F, 7.5F), new Vector3f(16.0F, 16.0F, 8.5F)});
+        // 对齐原版 SpecialModelWrapper：special 模型层要自己把变换也补齐
+        layer.setLocalTransform(new org.joml.Matrix4f());
+        layer.setItemTransform(ItemTransform.NO_TRANSFORM);
         layer.setupSpecialModel(this.renderer, frame);
     }
 
