@@ -6,14 +6,21 @@ import com.github.tartaricacid.touhoulittlemaid.client.renderer.item.GarageKitIt
 import com.github.tartaricacid.touhoulittlemaid.client.renderer.item.ReplaceableSpriteProperty;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
 import com.github.tartaricacid.touhoulittlemaid.mixin.accessor.ItemModelsAccessor;
+import com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid;
 import net.minecraft.client.renderer.special.SpecialModelRenderers;
 import net.minecraft.resources.Identifier;
 
 public class RegisterSpecialModelEvent {
     public static void registerSpecialModelRenderers() {
         var mapper = SpecialModelRenderers.ID_MAPPER;
+        int before = mapper.values().size();
         mapper.put(ChairItemRenderer.CHAIR_ITEM_RENDERER, ChairItemRenderer.Unbaked.MAP_CODEC);
         mapper.put(GarageKitItemRenderer.GARAGE_KIT_ITEM_RENDERER, GarageKitItemRenderer.Unbaked.MAP_CODEC);
+        // 注册台账：注册前后各记一次总数，谁多塞了东西当场能看出来
+        TouhouLittleMaid.LOGGER.info("[tlm:reg] specialRenderers {} -> {} ({}), 本模组={}",
+                before, mapper.values().size(), mapper.values().size() - before,
+                java.util.List.of(ChairItemRenderer.CHAIR_ITEM_RENDERER,
+                        GarageKitItemRenderer.GARAGE_KIT_ITEM_RENDERER));
     }
 
     /**
@@ -24,15 +31,24 @@ public class RegisterSpecialModelEvent {
      */
     /** 注册动画图标的物品模型类型（自写渲染器，不依赖贴图动画与拆帧资源）。 */
     public static void registerItemModelTypes() {
-        ItemModelsAccessor.tlm$idMapper().put(
-                Identifier.fromNamespaceAndPath("touhou_little_maid", "animated_icon"),
-                AnimatedIconItemModel.Unbaked.CODEC);
+        int before = ItemModelsAccessor.tlm$idMapper().values().size();
+        Identifier id = Identifier.fromNamespaceAndPath("touhou_little_maid", "animated_icon");
+        ItemModelsAccessor.tlm$idMapper().put(id, AnimatedIconItemModel.Unbaked.CODEC);
+        TouhouLittleMaid.LOGGER.info("[tlm:reg] itemModelTypes {} -> {} (+{}), 本模组={}",
+                before, ItemModelsAccessor.tlm$idMapper().values().size(),
+                ItemModelsAccessor.tlm$idMapper().values().size() - before, java.util.List.of(id));
     }
 
     public static void registerItemModelProperties() {
+        int before = ConditionalItemModelProperties.ID_MAPPER.values().size();
         ConditionalItemModelProperties.ID_MAPPER
                 .put(ReplaceableSpriteProperty.REPLACE_TOTEM_TEXTURE, ReplaceableSpriteProperty.TOTEM_CODEC);
         ConditionalItemModelProperties.ID_MAPPER
                 .put(ReplaceableSpriteProperty.REPLACE_XP_BOTTLE_TEXTURE, ReplaceableSpriteProperty.XP_BOTTLE_CODEC);
+        TouhouLittleMaid.LOGGER.info("[tlm:reg] conditionalProps {} -> {} (+{}), 本模组={}",
+                before, ConditionalItemModelProperties.ID_MAPPER.values().size(),
+                ConditionalItemModelProperties.ID_MAPPER.values().size() - before,
+                java.util.List.of(ReplaceableSpriteProperty.REPLACE_TOTEM_TEXTURE,
+                        ReplaceableSpriteProperty.REPLACE_XP_BOTTLE_TEXTURE));
     }
 }
