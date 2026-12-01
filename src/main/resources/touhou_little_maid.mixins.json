@@ -25,9 +25,9 @@
     "accessor.EntityAccessor",
     "accessor.FenceGateBlockAccessor",
     "accessor.FishingHookAccessor",
-    "accessor.ItemModelsAccessor",
     "accessor.ItemStackRenderStateAccessor",
     "accessor.LivingEntityAccessor",
+    "accessor.RangeSelectItemModelPropertiesAccessor",
     "accessor.TextureAtlasAccessor"
   ],
   "client": [

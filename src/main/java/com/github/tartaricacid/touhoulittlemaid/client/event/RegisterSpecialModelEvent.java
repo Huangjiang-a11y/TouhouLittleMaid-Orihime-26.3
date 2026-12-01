@@ -1,12 +1,12 @@
 package com.github.tartaricacid.touhoulittlemaid.client.event;
 
-import com.github.tartaricacid.touhoulittlemaid.client.renderer.item.AnimatedIconItemModel;
 import com.github.tartaricacid.touhoulittlemaid.client.renderer.item.ChairItemRenderer;
+import com.github.tartaricacid.touhoulittlemaid.client.renderer.item.GameTimeCycleProperty;
 import com.github.tartaricacid.touhoulittlemaid.client.renderer.item.GarageKitItemRenderer;
 import com.github.tartaricacid.touhoulittlemaid.client.renderer.item.ReplaceableSpriteProperty;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
-import com.github.tartaricacid.touhoulittlemaid.mixin.accessor.ItemModelsAccessor;
 import com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid;
+import com.github.tartaricacid.touhoulittlemaid.mixin.accessor.RangeSelectItemModelPropertiesAccessor;
 import net.minecraft.client.renderer.special.SpecialModelRenderers;
 import net.minecraft.resources.Identifier;
 
@@ -29,14 +29,15 @@ public class RegisterSpecialModelEvent {
      * 属性注册表是 LateBoundIdMapper，its codec 捕获的是活引用（idResolverCodec 用的是同一
      * 个 BiMap），所以可以在这里晚注册，不需要混入原版 bootstrap。
      */
-    /** 注册动画图标的物品模型类型（自写渲染器，不依赖贴图动画与拆帧资源）。 */
-    public static void registerItemModelTypes() {
-        int before = ItemModelsAccessor.tlm$idMapper().values().size();
-        Identifier id = Identifier.fromNamespaceAndPath("touhou_little_maid", "animated_icon");
-        ItemModelsAccessor.tlm$idMapper().put(id, AnimatedIconItemModel.Unbaked.CODEC);
-        TouhouLittleMaid.LOGGER.info("[tlm:reg] itemModelTypes {} -> {} (+{}), 本模组={}",
-                before, ItemModelsAccessor.tlm$idMapper().values().size(),
-                ItemModelsAccessor.tlm$idMapper().values().size() - before, java.util.List.of(id));
+    /** 动画图标用：range_dispatch 的取值来源，gameTime / frametime % frames */
+    public static void registerRangeProperties() {
+        int before = RangeSelectItemModelPropertiesAccessor.tlm$idMapper().values().size();
+        Identifier id = Identifier.fromNamespaceAndPath("touhou_little_maid", "game_time_cycle");
+        RangeSelectItemModelPropertiesAccessor.tlm$idMapper().put(id, GameTimeCycleProperty.CODEC);
+        TouhouLittleMaid.LOGGER.info("[tlm:reg] rangeProps {} -> {} (+{}), 本模组={}",
+                before, RangeSelectItemModelPropertiesAccessor.tlm$idMapper().values().size(),
+                RangeSelectItemModelPropertiesAccessor.tlm$idMapper().values().size() - before,
+                java.util.List.of(id));
     }
 
     public static void registerItemModelProperties() {

@@ -44,7 +44,7 @@ public class TouhouLittleMaidFabricClient implements ClientModInitializer {
         ClientReloadListenerRegistry.onRegisterClientReloadListeners();
         RegisterSpecialModelEvent.registerSpecialModelRenderers();
         RegisterSpecialModelEvent.registerItemModelProperties();
-        RegisterSpecialModelEvent.registerItemModelTypes();
+        RegisterSpecialModelEvent.registerRangeProperties();
 
         MaidPackLoaderEvent.LEGACY.register(HardcodedAnimation::onMaidPackLoader);
 
