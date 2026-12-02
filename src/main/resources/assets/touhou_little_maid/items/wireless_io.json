@@ -1,6 +1,217 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "touhou_little_maid:item/wireless_io"
+    "type": "minecraft:range_dispatch",
+    "property": "touhou_little_maid:game_time_cycle",
+    "frametime": 4,
+    "frames": 29,
+    "entries": [
+      {
+        "threshold": 0.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f00"
+        }
+      },
+      {
+        "threshold": 1.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f01"
+        }
+      },
+      {
+        "threshold": 2.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f02"
+        }
+      },
+      {
+        "threshold": 3.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f03"
+        }
+      },
+      {
+        "threshold": 4.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f04"
+        }
+      },
+      {
+        "threshold": 5.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f05"
+        }
+      },
+      {
+        "threshold": 6.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f06"
+        }
+      },
+      {
+        "threshold": 7.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f07"
+        }
+      },
+      {
+        "threshold": 8.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f08"
+        }
+      },
+      {
+        "threshold": 9.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f09"
+        }
+      },
+      {
+        "threshold": 10.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f10"
+        }
+      },
+      {
+        "threshold": 11.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f11"
+        }
+      },
+      {
+        "threshold": 12.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f12"
+        }
+      },
+      {
+        "threshold": 13.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f13"
+        }
+      },
+      {
+        "threshold": 14.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f14"
+        }
+      },
+      {
+        "threshold": 15.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f15"
+        }
+      },
+      {
+        "threshold": 16.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f16"
+        }
+      },
+      {
+        "threshold": 17.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f17"
+        }
+      },
+      {
+        "threshold": 18.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f18"
+        }
+      },
+      {
+        "threshold": 19.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f19"
+        }
+      },
+      {
+        "threshold": 20.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f20"
+        }
+      },
+      {
+        "threshold": 21.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f21"
+        }
+      },
+      {
+        "threshold": 22.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f22"
+        }
+      },
+      {
+        "threshold": 23.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f23"
+        }
+      },
+      {
+        "threshold": 24.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f24"
+        }
+      },
+      {
+        "threshold": 25.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f25"
+        }
+      },
+      {
+        "threshold": 26.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f26"
+        }
+      },
+      {
+        "threshold": 27.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f27"
+        }
+      },
+      {
+        "threshold": 28.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/wireless_io_f28"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "touhou_little_maid:item/wireless_io_f00"
+    }
   }
 }

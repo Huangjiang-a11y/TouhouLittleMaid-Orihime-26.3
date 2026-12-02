@@ -1,6 +1,119 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "touhou_little_maid:item/scarecrow"
+    "type": "minecraft:range_dispatch",
+    "property": "touhou_little_maid:game_time_cycle",
+    "frametime": 4,
+    "frames": 15,
+    "entries": [
+      {
+        "threshold": 0.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/scarecrow_f00"
+        }
+      },
+      {
+        "threshold": 1.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/scarecrow_f01"
+        }
+      },
+      {
+        "threshold": 2.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/scarecrow_f02"
+        }
+      },
+      {
+        "threshold": 3.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/scarecrow_f03"
+        }
+      },
+      {
+        "threshold": 4.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/scarecrow_f04"
+        }
+      },
+      {
+        "threshold": 5.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/scarecrow_f05"
+        }
+      },
+      {
+        "threshold": 6.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/scarecrow_f06"
+        }
+      },
+      {
+        "threshold": 7.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/scarecrow_f07"
+        }
+      },
+      {
+        "threshold": 8.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/scarecrow_f08"
+        }
+      },
+      {
+        "threshold": 9.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/scarecrow_f09"
+        }
+      },
+      {
+        "threshold": 10.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/scarecrow_f10"
+        }
+      },
+      {
+        "threshold": 11.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/scarecrow_f11"
+        }
+      },
+      {
+        "threshold": 12.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/scarecrow_f12"
+        }
+      },
+      {
+        "threshold": 13.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/scarecrow_f13"
+        }
+      },
+      {
+        "threshold": 14.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/scarecrow_f14"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "touhou_little_maid:item/scarecrow_f00"
+    }
   }
 }

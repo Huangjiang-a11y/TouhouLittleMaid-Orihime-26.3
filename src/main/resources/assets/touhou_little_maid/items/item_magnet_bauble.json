@@ -1,6 +1,49 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "touhou_little_maid:item/item_magnet_bauble"
+    "type": "minecraft:range_dispatch",
+    "property": "touhou_little_maid:game_time_cycle",
+    "frametime": 4,
+    "frames": 5,
+    "entries": [
+      {
+        "threshold": 0.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/item_magnet_bauble_f00"
+        }
+      },
+      {
+        "threshold": 1.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/item_magnet_bauble_f01"
+        }
+      },
+      {
+        "threshold": 2.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/item_magnet_bauble_f02"
+        }
+      },
+      {
+        "threshold": 3.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/item_magnet_bauble_f03"
+        }
+      },
+      {
+        "threshold": 4.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/item_magnet_bauble_f04"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "touhou_little_maid:item/item_magnet_bauble_f00"
+    }
   }
 }

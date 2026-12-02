@@ -1,6 +1,63 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "touhou_little_maid:item/favorability_tool_full"
+    "type": "minecraft:range_dispatch",
+    "property": "touhou_little_maid:game_time_cycle",
+    "frametime": 4,
+    "frames": 7,
+    "entries": [
+      {
+        "threshold": 0.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/favorability_tool_full_f00"
+        }
+      },
+      {
+        "threshold": 1.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/favorability_tool_full_f01"
+        }
+      },
+      {
+        "threshold": 2.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/favorability_tool_full_f02"
+        }
+      },
+      {
+        "threshold": 3.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/favorability_tool_full_f03"
+        }
+      },
+      {
+        "threshold": 4.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/favorability_tool_full_f04"
+        }
+      },
+      {
+        "threshold": 5.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/favorability_tool_full_f05"
+        }
+      },
+      {
+        "threshold": 6.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "touhou_little_maid:item/favorability_tool_full_f06"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "touhou_little_maid:item/favorability_tool_full_f00"
+    }
   }
 }
