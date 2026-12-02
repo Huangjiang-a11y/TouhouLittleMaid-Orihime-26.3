@@ -128,7 +128,10 @@ def build(name, mode):
 
     def walk(node):
         if isinstance(node, dict):
-            if (node.get("type") == "minecraft:model" and node.get("model") == tex) \
+            if (node.get("type") == "minecraft:model"
+                    and isinstance(node.get("model"), str)
+                    and (node["model"] == tex
+                         or node["model"].startswith(f"touhou_little_maid:item/{name}_f"))) \
                     or node.get("type") == "touhou_little_maid:animated_icon" \
                     or node.get("type") == "minecraft:range_dispatch":
                 return dict(leaf)
