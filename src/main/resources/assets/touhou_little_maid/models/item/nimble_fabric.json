@@ -1,7 +1,6 @@
 {
-	"credit": "Made with Blockbench",
-	"parent": "item/generated",
-	"textures": {
-		"layer0": "touhou_little_maid:item/nimble_fabric"
-	}
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "touhou_little_maid:item/nimble_fabric_f00"
+  }
 }

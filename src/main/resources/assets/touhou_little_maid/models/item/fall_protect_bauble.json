@@ -1,7 +1,6 @@
 {
-	"credit": "Made with Blockbench",
-	"parent": "item/generated",
-	"textures": {
-		"layer0": "touhou_little_maid:item/fall_protect_bauble"
-	}
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "touhou_little_maid:item/fall_protect_bauble_f00"
+  }
 }

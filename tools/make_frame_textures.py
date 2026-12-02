@@ -146,5 +146,41 @@ def build(name, mode):
     return f'{name}: {frames} 帧, mode={mode}'
 
 
+def alias(name, source):
+    """物品 A 的图标复用物品 B 的竖条贴图（例如 smart_slab_init 用的是 has_maid 的图）。
+    这种情况下不给 A 拆帧，直接把 A 的 items 定义指向 B 的帧模型。"""
+    frames = len([f for f in os.listdir(TEX) if f.startswith(f'{source}_f') and f.endswith('.png')])
+    if not frames:
+        raise SystemExit(f'{source} 还没拆帧，先跑 {source}')
+    leaf = {"type": "minecraft:range_dispatch",
+            "property": "touhou_little_maid:game_time_cycle",
+            "frametime": FRAMETIME,
+            "frames": frames,
+            "entries": [{"threshold": float(f),
+                         "model": {"type": "minecraft:model",
+                                   "model": f"touhou_little_maid:item/{source}_f{f:02d}"}}
+                        for f in range(frames)],
+            "fallback": {"type": "minecraft:model",
+                         "model": f"touhou_little_maid:item/{source}_f00"}}
+    path = f'{ITEMS}/{name}.json'
+    item = json.load(open(path))
+    item["model"] = leaf
+    with open(path, 'w') as fp:
+        json.dump(item, fp, indent=2)
+        fp.write('\n')
+    legacy = f'{MODELS}/{name}.json'
+    if os.path.exists(legacy):
+        with open(legacy, 'w') as fp:
+            json.dump({"parent": "item/generated",
+                       "textures": {"layer0": f"touhou_little_maid:item/{source}_f00"}}, fp, indent=2)
+            fp.write('\n')
+    return f'{name}: 复用 {source} 的 {frames} 帧'
+
+
 if __name__ == '__main__':
-    print(build(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else 'dispatch'))
+    args = sys.argv[1:]
+    if '--alias-of' in args:
+        i = args.index('--alias-of')
+        print(alias(args[0], args[i + 1]))
+    else:
+        print(build(args[0], args[1] if len(args) > 1 else 'dispatch'))
