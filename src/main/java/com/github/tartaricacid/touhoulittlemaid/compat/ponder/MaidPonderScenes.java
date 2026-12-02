@@ -11,6 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Blocks;
 
 public class MaidPonderScenes {
     public static void register(PonderSceneRegistrationHelper<Identifier> registrationHelper) {
@@ -27,10 +28,8 @@ public class MaidPonderScenes {
         // DIAG：不依赖 altar.nbt，直接往思索世界里放一块石头。
         // 石头能看见 -> 思索场景渲染没问题，空场景是结构没加载进来；
         // 石头也看不见 -> 问题在渲染/世界这一层。验证完删掉。
-        scene.world().setBlock(new net.minecraft.core.BlockPos(2, 4, 2),
-                net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState(), false);
-        scene.world().setBlock(new net.minecraft.core.BlockPos(3, 4, 2),
-                net.minecraft.world.level.block.Blocks.RED_CONCRETE.defaultBlockState(), false);
+        scene.world().setBlock(new BlockPos(2, 4, 2), Blocks.GLASS.defaultBlockState(), false);
+        scene.world().setBlock(new BlockPos(3, 4, 2), Blocks.RED_CONCRETE.defaultBlockState(), false);
 
         for (int i = 1; i < 9; i++) {
             scene.world().showSection(util.select().layer(i), Direction.DOWN);
