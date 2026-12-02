@@ -40,6 +40,10 @@
           "model": "touhou_little_maid:item/kappa_compass_f04"
         }
       }
-    ]
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "touhou_little_maid:item/kappa_compass_f00"
+    }
   }
 }
