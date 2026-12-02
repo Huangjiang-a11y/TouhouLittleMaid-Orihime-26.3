@@ -15,6 +15,15 @@ import net.minecraft.world.level.block.Blocks;
 
 public class MaidPonderScenes {
     public static void register(PonderSceneRegistrationHelper<Identifier> registrationHelper) {
+        // DIAG：自己按 Create 的路径读一次 altar.nbt，确认资源到底找没找到、解出多大
+        try {
+            var template = com.zurrtum.create.client.ponder.foundation.registration.PonderSceneRegistry
+                    .loadSchematic(Identifier.fromNamespaceAndPath("touhou_little_maid", "altar"));
+            com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid.LOGGER.info(
+                    "[TLM-PONDER] altar.nbt size={}", template.getSize());
+        } catch (Throwable t) {
+            com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid.LOGGER.error("[TLM-PONDER] altar.nbt 读取失败", t);
+        }
         PonderSceneRegistrationHelper<Item> helper = registrationHelper.withKeyFunction(BuiltInRegistries.ITEM::getKey);
 
         helper.forComponents(InitItems.HAKUREI_GOHEI, InitItems.SANAE_GOHEI)
@@ -31,6 +40,8 @@ public class MaidPonderScenes {
         scene.world().setBlock(new BlockPos(2, 4, 2), Blocks.GLASS.defaultBlockState(), false);
         scene.world().setBlock(new BlockPos(3, 4, 2), Blocks.STONE.defaultBlockState(), false);
 
+        // DIAG：另一条路径——独立区段，一次性露出整块结构（0..9, 0..7, 0..9）
+        scene.world().showIndependentSectionImmediately(util.select().fromTo(0, 0, 0, 9, 7, 9));
         for (int i = 1; i < 9; i++) {
             scene.world().showSection(util.select().layer(i), Direction.DOWN);
             scene.addKeyframe();
