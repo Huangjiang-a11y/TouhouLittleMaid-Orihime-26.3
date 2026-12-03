@@ -24,7 +24,12 @@ public interface IRangedAttackTask extends IAttackTask {
      * @return 第一个可视对象
      */
     static Optional<? extends LivingEntity> findFirstValidAttackTarget(EntityMaid maid) {
-        // 不再做报复优先，直接按记忆里的可见对象挑目标
+        // 先检查刚攻击女仆自己的对象（报复优先）
+        Optional<? extends LivingEntity> revenge = IAttackTask.findRevengeTarget(maid);
+        if (revenge.isPresent()) {
+            return revenge;
+        }
+        // 再检查记忆中的可见对象
         var memory = maid.getBrain().getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES);
         if (memory.isEmpty()) {
             return Optional.empty();
