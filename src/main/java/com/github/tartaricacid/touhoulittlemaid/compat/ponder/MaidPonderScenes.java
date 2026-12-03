@@ -45,16 +45,27 @@ public class MaidPonderScenes {
         scene.world().setBlock(new BlockPos(2, 4, 2), Blocks.GLASS.defaultBlockState(), false);
         scene.world().setBlock(new BlockPos(3, 4, 2), Blocks.STONE.defaultBlockState(), false);
 
-        // DIAG：探针——结构理论上落在 (0,0,0)=白混凝土、(5,4,1)=红羊毛。
-        // 播放时把这两个位置的真实状态打进日志，从而判断 placeInWorld 到底放了没放。
-        scene.world().modifyBlock(new BlockPos(0, 0, 0), st -> {
-            logPonder("(0,0,0)", st);
-            return st;
-        }, false);
-        scene.world().modifyBlock(new BlockPos(5, 4, 1), st -> {
-            logPonder("(5,4,1)", st);
-            return st;
-        }, false);
+        // DIAG：探针二版——createEntity 的 Function 在播放时拿到真正的 PonderLevel，
+        // 直接看它里面到底有多少方块、范围在哪、几处关键坐标是什么。
+        // modifyBlock 那版没打出日志，它受 getBounds().isInside 限制，bounds 为空就直接跳过，
+        // 所以不能用来判断“结构在不在”。
+        scene.world().createEntity(level -> {
+            if (level instanceof com.zurrtum.create.client.ponder.api.level.PonderLevel ponderLevel) {
+                var map = ponderLevel.getBlockMap();
+                logPonder("blockMap.size", map.size());
+                logPonder("bounds", ponderLevel.getBounds());
+                int shown = 0;
+                for (var entry : map.entrySet()) {
+                    if (shown++ >= 6) {
+                        break;
+                    }
+                    logPonder("entry" + shown, entry.getKey() + " -> " + entry.getValue());
+                }
+                logPonder("(0,0,0)", ponderLevel.getBlockState(new BlockPos(0, 0, 0)));
+                logPonder("(5,4,1)", ponderLevel.getBlockState(new BlockPos(5, 4, 1)));
+            }
+            return new net.minecraft.world.entity.item.ItemEntity(level, 0.5, 1, 0.5, net.minecraft.world.item.ItemStack.EMPTY);
+        });
         // DIAG：另一条路径——独立区段，一次性露出整块结构（0..9, 0..7, 0..9）
         scene.world().showIndependentSectionImmediately(util.select().fromTo(0, 0, 0, 9, 7, 9));
         for (int i = 1; i < 9; i++) {
