@@ -5,7 +5,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.Npc;
-import net.minecraft.world.entity.player.Player;
 
 public final class DefaultMonsterType {
     public static MonsterType getMonsterType(LivingEntity target) {
@@ -39,21 +38,8 @@ public final class DefaultMonsterType {
     }
 
     private static boolean checkNeutral(EntityMaid maid, LivingEntity target) {
-        // 先判断主人
-        if (maid.getOwner() instanceof Player player) {
-            // 获取攻击主人的生物
-            LivingEntity lastHurtByMob = player.getLastHurtByMob();
-            if (target.equals(lastHurtByMob)) {
-                return true;
-            }
-            // 获取主人攻击过的生物
-            LivingEntity lastHurtMob = player.getLastHurtMob();
-            if (target.equals(lastHurtMob)) {
-                return true;
-            }
-        }
-
-        // 再判断女仆自身被攻击的
+        // 只看女仆自己有没有被这个中立生物打过，不再继承主人的恩怨：
+        // 主人打过 / 打过主人的中立生物，女仆都不再主动去找它算账。
         LivingEntity maidLastHurtByMob = maid.getLastHurtByMob();
         return target.equals(maidLastHurtByMob);
     }
