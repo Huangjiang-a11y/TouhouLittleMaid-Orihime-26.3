@@ -151,11 +151,6 @@ public class ItemSmartSlab extends AbstractStoreMaidItem {
     }
 
     @Override
-    public boolean isFoil(ItemStack stack) {
-        return this.type != Type.EMPTY;
-    }
-
-    @Override
     public boolean canFitInsideContainerItems() {
         return this.type != Type.HAS_MAID;
     }
