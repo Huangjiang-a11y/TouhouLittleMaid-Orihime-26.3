@@ -38,52 +38,9 @@ public interface IAttackTask extends IMaidTask {
      * @return 合适的攻击目标
      */
     static Optional<? extends LivingEntity> findFirstValidAttackTarget(EntityMaid maid) {
-        // 谁刚打了女仆自己，就先打回去，而不是傻傻只挑最近的
-        Optional<? extends LivingEntity> revenge = findRevengeTarget(maid);
-        if (revenge.isPresent()) {
-            return revenge;
-        }
+        // 不再做“谁刚打了我就先打回去”的报复优先，工作 AI 只按距离挑最近的可攻击目标
         return maid.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).flatMap(
                 mobs -> mobs.findClosest((e) -> maid.canAttack(e) && maid.isWithinHome(e.blockPosition())));
-    }
-
-    /**
-     * 复仇记忆的时效（tick）。
-     * <p>
-     * 原版 {@code HurtByTargetGoal} 用 300 tick 判断"这口气还值不值得记"，
-     * 这里对齐同一个语义：{@code getLastHurtByMob()} 返回的是永不过期的字段，
-     * 不自己判时效的话，女仆会把"很久以前打过她的东西"当成终身追杀目标，
-     * 于是永远退不出攻击状态 —— 枪械女仆的走位任务（GunAttackStrafingTask）会因此
-     * 一直接管移动（strafe / stopInPlace），表现就是"一动不动、根本没从枪械 AI 里切出来"。
-     */
-    int REVENGE_MEMORY_TICKS = 300;
-
-    /**
-     * 找"该报复的人"：只有"刚打了女仆自己的"那份仇才算数。
-     * <p>
-     * 原版近战只挑最近的敌人，于是女仆被远程怪 / 边上的怪偷袭时会一直无动于衷；
-     * 这里把上游远程那条自我复仇推广到近战，但**不含主人那边** ——
-     * 护主会让锁定面变得太宽（任何打过主人的东西都会被她当成目标），收益不值这个风险。
-     */
-    static Optional<? extends LivingEntity> findRevengeTarget(EntityMaid maid) {
-        LivingEntity selfAttacker = maid.getLastHurtByMob();
-        if (isValidRevengeTarget(maid, selfAttacker)
-            && isRevengeFresh(maid.tickCount, maid.getLastHurtByMobTimestamp())) {
-            return Optional.of(selfAttacker);
-        }
-        return Optional.empty();
-    }
-
-    static boolean isRevengeFresh(int nowTick, int hurtTimestamp) {
-        // 必须用女仆自己的 tickCount：lastHurtByMobTimestamp 也是在女仆的 tickCount 基准上写入的。
-        // 之前误用了攻击者的 tickCount，两个实体计数器原点不同，几乎永远判定为"过期"，复仇目标永远拿不到。
-        return nowTick - hurtTimestamp <= REVENGE_MEMORY_TICKS;
-    }
-
-    static boolean isValidRevengeTarget(EntityMaid maid, LivingEntity attacker) {
-        return attacker != null && attacker.isAlive() && attacker != maid
-                && maid.canAttack(attacker) && maid.canSee(attacker)
-                && maid.isWithinHome(attacker.blockPosition());
     }
 
     /**
