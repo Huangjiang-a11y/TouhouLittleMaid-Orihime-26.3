@@ -11,24 +11,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.Blocks;
 
 public class MaidPonderScenes {
-    private static void logPonder(String where, Object state) {
-        com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid.LOGGER.info(
-                "[TLM-PONDER] {} = {}", where, state);
-    }
-
     public static void register(PonderSceneRegistrationHelper<Identifier> registrationHelper) {
-        // DIAG：自己按 Create 的路径读一次 altar.nbt，确认资源到底找没找到、解出多大
-        try {
-            var template = com.zurrtum.create.client.ponder.foundation.registration.PonderSceneRegistry
-                    .loadSchematic(Identifier.fromNamespaceAndPath("touhou_little_maid", "altar"));
-            com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid.LOGGER.info(
-                    "[TLM-PONDER] altar.nbt size={}", template.getSize());
-        } catch (Throwable t) {
-            com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid.LOGGER.error("[TLM-PONDER] altar.nbt 读取失败", t);
-        }
         PonderSceneRegistrationHelper<Item> helper = registrationHelper.withKeyFunction(BuiltInRegistries.ITEM::getKey);
 
         helper.forComponents(InitItems.HAKUREI_GOHEI, InitItems.SANAE_GOHEI)
@@ -39,44 +24,15 @@ public class MaidPonderScenes {
         scene.title("altar", "How to build an altar");
         scene.scaleSceneView(0.5f);
         scene.showBasePlate();
-        // DIAG：不依赖 altar.nbt，直接往思索世界里放一块石头。
-        // 石头能看见 -> 思索场景渲染没问题，空场景是结构没加载进来；
-        // 石头也看不见 -> 问题在渲染/世界这一层。验证完删掉。
-        scene.world().setBlock(new BlockPos(2, 4, 2), Blocks.GLASS.defaultBlockState(), false);
-        scene.world().setBlock(new BlockPos(3, 4, 2), Blocks.STONE.defaultBlockState(), false);
 
-        // DIAG：另一条路径——独立区段，一次性露出整块结构（0..9, 0..7, 0..9）
-        scene.world().showIndependentSectionImmediately(util.select().fromTo(0, 0, 0, 9, 7, 9));
-        for (int i = 1; i < 9; i++) {
+        // 结构从 y=0 开始：第 0 层就是那 100 块白混凝土底座，原来从 1 开始，
+        // 底座一直没露过面。每层方块数：0 层 100、1~3 层各 8、4 层 6、5 层 2、6 层 6，共 138。
+        for (int i = 0; i < 7; i++) {
             scene.world().showSection(util.select().layer(i), Direction.DOWN);
             scene.addKeyframe();
             scene.idle(10);
         }
 
-        // DIAG：最终探针——绕开 mask，直接 dump 思索世界的原始方块表（getBlockMap）
-        scene.world().createEntity(level -> {
-            if (level instanceof com.zurrtum.create.client.ponder.api.level.PonderLevel ponderLevel) {
-                var map = ponderLevel.getBlockMap();
-                int nonAir = 0;
-                for (var entry : map.entrySet()) {
-                    if (!entry.getValue().isAir()) {
-                        nonAir++;
-                    }
-                }
-                logPonder("raw 非空气方块", nonAir + " / " + map.size());
-                int shown = 0;
-                for (var entry : map.entrySet()) {
-                    if (entry.getValue().isAir()) {
-                        continue;
-                    }
-                    if (shown++ >= 24) {
-                        break;
-                    }
-                    logPonder("raw" + shown, entry.getKey() + " -> " + entry.getValue());
-                }
-            }
-            return new net.minecraft.world.entity.item.ItemEntity(level, 0.5, 1, 0.5, net.minecraft.world.item.ItemStack.EMPTY);
-        });
         BlockPos pos = new BlockPos(5, 4, 1);
         Selection clickPos = util.select().position(pos);
 
