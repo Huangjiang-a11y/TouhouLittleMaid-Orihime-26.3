@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.compat.gun.tacz;
 
+import com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid;
 import com.github.tartaricacid.touhoulittlemaid.config.subconfig.MaidConfig;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.github.tartaricacid.touhoulittlemaid.util.ItemsUtil;
@@ -19,7 +20,9 @@ import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nullable;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.WeakHashMap;
 
 import static com.github.tartaricacid.touhoulittlemaid.api.task.IRangedAttackTask.targetConditionsTest;
 
@@ -86,7 +89,21 @@ public class TacInnerCompat {
         float radius = shooter.getHomeRadius();
 
         IGunOperator gunOperator = IGunOperator.fromLivingEntity(shooter);
+
+        // TaCZ 1.2.0 的 gunScriptFailed：枪包 Lua 脚本抛错后，该实体的整套枪械操作会被冻结，
+        // 直到下一次 draw（对玩家来说是重新切枪，对女仆来说就得玩家手动装卸武器）才恢复。
+        // 女仆没有人替她按这个键，这里代替 draw 做一次状态初始化，避免「一枪不开」。
+        if (gunOperator.getDataHolder().gunScriptFailed && tryRecoverGunState(shooter, gunOperator, "gun script failed")) {
+            return Math.round(gunData.getDrawTime() * 20) + 2;
+        }
+
         ShootResult result = gunOperator.shoot(() -> pitch, () -> yaw);
+
+        // 1.2.0 新增的身份/代际守卫在状态没初始化好时统一返回 UNKNOWN_FAIL；
+        // 与 NOT_DRAW 一样，属于「重装一次武器就能好」的那类状态问题，替女仆自动重来一次。
+        if (result == ShootResult.UNKNOWN_FAIL && tryRecoverGunState(shooter, gunOperator, "shoot returned UNKNOWN_FAIL")) {
+            return Math.round(gunData.getDrawTime() * 20) + 2;
+        }
 
         if (result == ShootResult.ID_NOT_EXIST || result == ShootResult.NOT_GUN) {
             return 100;
@@ -144,6 +161,25 @@ public class TacInnerCompat {
         }
 
         return 2;
+    }
+
+    private static final Map<EntityMaid, Integer> LAST_RECOVER_TICK = new WeakHashMap<>();
+    private static final int RECOVER_INTERVAL_TICKS = 40;
+
+    /**
+     * 女仆版「重新切一次枪」：只做 initialData()，重置 1.2.0 的状态机字段并把 currentGunItem
+     * 重新绑定到主手，不产生切枪冷却、不发网络包。按 40 tick 限流，避免脚本持续报错时每 tick 重来。
+     */
+    private static boolean tryRecoverGunState(EntityMaid maid, IGunOperator operator, String reason) {
+        int now = maid.tickCount;
+        Integer last = LAST_RECOVER_TICK.get(maid);
+        if (last != null && now >= last && now - last < RECOVER_INTERVAL_TICKS) {
+            return false;
+        }
+        LAST_RECOVER_TICK.put(maid, now);
+        operator.initialData();
+        TouhouLittleMaid.LOGGER.warn("Maid {} gun operation state re-initialized: {}", maid.getUUID(), reason);
+        return true;
     }
 
     static void stopAim(EntityMaid maid) {
