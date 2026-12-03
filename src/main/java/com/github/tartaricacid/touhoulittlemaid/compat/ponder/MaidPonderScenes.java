@@ -74,6 +74,22 @@ public class MaidPonderScenes {
             scene.idle(10);
         }
 
+        // DIAG：探针三版
+        // 1) 露出后（区段展开之后）再读一次方块状态，判断"露出来"有没有把方块从 air 恢复
+        // 2) 让那块玻璃改走区段路径：showSection 会把方块从世界挪进 WorldSectionElement。
+        //    玻璃随即消失且不再回来 -> 区段渲染这条链坏了；玻璃还在 -> 区段路径本身没问题
+        scene.world().createEntity(level -> {
+            if (level instanceof com.zurrtum.create.client.ponder.api.level.PonderLevel ponderLevel) {
+                logPonder("after-reveal (0,0,0)", ponderLevel.getBlockState(new BlockPos(0, 0, 0)));
+                logPonder("after-reveal (1,1,1)", ponderLevel.getBlockState(new BlockPos(1, 1, 1)));
+                logPonder("after-reveal (5,4,1)", ponderLevel.getBlockState(new BlockPos(5, 4, 1)));
+            }
+            return new net.minecraft.world.entity.item.ItemEntity(level, 0.5, 1, 0.5, net.minecraft.world.item.ItemStack.EMPTY);
+        });
+        scene.world().showSection(util.select().fromTo(2, 4, 2, 2, 4, 2), Direction.DOWN);
+        scene.addKeyframe();
+        scene.idle(20);
+
         BlockPos pos = new BlockPos(5, 4, 1);
         Selection clickPos = util.select().position(pos);
 
