@@ -2,14 +2,11 @@ package com.github.tartaricacid.touhoulittlemaid.debug.target;
 
 import com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
-import com.github.tartaricacid.touhoulittlemaid.util.RenderHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
-import net.minecraft.gizmos.TextGizmo;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
@@ -17,7 +14,6 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.Map;
-import java.util.OptionalDouble;
 
 @VisibleForDebug
 public class DebugClientRenderEvent {
@@ -55,9 +51,6 @@ public class DebugClientRenderEvent {
             // 任务目标点
             for (DebugTarget target : entry.targets()) {
                 Gizmos.cuboid(nodeBox(target.pos()), GizmoStyle.stroke(target.color())).setAlwaysOnTop();
-                RenderHelper.billboardText(target.text(), nodeCenter(target.pos()).add(0, 1, 0),
-                        new TextGizmo.Style(target.color(), 1.2f, OptionalDouble.empty()),
-                        Font.DisplayMode.SEE_THROUGH).setAlwaysOnTop();
             }
         }
     }
