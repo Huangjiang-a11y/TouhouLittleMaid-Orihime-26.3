@@ -38,9 +38,11 @@ public class DefaultMaidHealSelfMeal implements IMaidMeal {
 
             maid.startUsingItem(hand);
             int nutrition = foodProperties.nutrition();
-            float saturation = foodProperties.saturation();
-            // 1.21 修改了营养值数值大小和相关计算，删去了 saturationModifier，改为直接加和
-            float total = nutrition + saturation;
+            float saturationModifier = foodProperties.saturation();
+            // saturation() 仍是倍率而不是绝对值：26.2 的 FoodData#eat 走
+            // FoodConstants.saturationByModifier(nutrition, modifier)，等价于 nutrition + nutrition*modifier*2。
+            // 上游 1.20 分支（1.5.3）也是这个口径；1.21 分支那句 nutrition + saturation 是写错的。
+            float total = nutrition + nutrition * saturationModifier * 2;
             // 原版的熟牛肉之类的一般在 20 左右（除了迷之炖菜为 34.2）
             if (maid.getRandom().nextInt(MAX_PROBABILITY) < total) {
                 float healCount = Math.max(total / MAX_PROBABILITY, 1);
