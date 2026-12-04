@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.api.task;
 
+import com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid;
 import com.github.tartaricacid.touhoulittlemaid.config.subconfig.MaidConfig;
 import com.github.tartaricacid.touhoulittlemaid.entity.data.AttackListData;
 import com.github.tartaricacid.touhoulittlemaid.entity.item.AbstractEntityFromItem;
@@ -43,8 +44,12 @@ public interface IAttackTask extends IMaidTask {
         if (revenge.isPresent()) {
             return revenge;
         }
-        return maid.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).flatMap(
+        Optional<? extends LivingEntity> found = maid.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).flatMap(
                 mobs -> mobs.findClosest((e) -> maid.canAttack(e) && maid.isWithinHome(e.blockPosition())));
+        if (found.isEmpty()) {
+            logEmptyTargetReason(maid);
+        }
+        return found;
     }
 
     /**
@@ -72,6 +77,43 @@ public interface IAttackTask extends IMaidTask {
             return Optional.of(selfAttacker);
         }
         return Optional.empty();
+    }
+
+    /**
+     * 【临时诊断，定位完就删】攻击任务选不到目标时，把最近的活体实体和两道判据的原因打出来。
+     * 每 100 tick 最多一条，避免刷屏。
+     */
+    private static void logEmptyTargetReason(EntityMaid maid) {
+        if (maid.tickCount % 100 != 0) {
+            return;
+        }
+        var brain = maid.getBrain();
+        var memory = brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
+        if (memory.isEmpty()) {
+            TouhouLittleMaid.LOGGER.info("[maid-target] {} task={} NEAREST_VISIBLE_LIVING_ENTITIES absent", maid.getUUID(), maid.getTask().getUid());
+            return;
+        }
+        LivingEntity nearest = null;
+        double nearestDist = Double.MAX_VALUE;
+        for (LivingEntity e : memory.get().nearbyEntities()) {
+            if (e == maid) {
+                continue;
+            }
+            double d = maid.distanceToSqr(e);
+            if (d < nearestDist) {
+                nearestDist = d;
+                nearest = e;
+            }
+        }
+        if (nearest == null) {
+            TouhouLittleMaid.LOGGER.info("[maid-target] {} task={} no other living entity in sensor", maid.getUUID(), maid.getTask().getUid());
+            return;
+        }
+        TouhouLittleMaid.LOGGER.info("[maid-target] {} task={} nearest={} dist={} canAttack={} inHome={} canSee={}",
+                maid.getUUID(), maid.getTask().getUid(),
+                net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(nearest.getType()),
+                String.format("%.1f", Math.sqrt(nearestDist)),
+                maid.canAttack(nearest), maid.isWithinHome(nearest.blockPosition()), maid.canSee(nearest));
     }
 
     static boolean isRevengeFresh(int nowTick, int hurtTimestamp) {
