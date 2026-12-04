@@ -40,6 +40,15 @@ public class MaidFollowOwnerTask extends Behavior<EntityMaid> {
         return false;
     }
 
+    /**
+     * 已经在跟随途中、突然锁到攻击目标时，立刻停下跟随，别继续把 WALK_TARGET 拉向主人。
+     * checkExtraStartConditions 只在“重新开始”时生效，运行中的行为不会重新走一遍它。
+     */
+    @Override
+    protected boolean canStillUse(ServerLevel level, EntityMaid maid, long gameTime) {
+        return !maid.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET);
+    }
+
     @Override
     protected void start(ServerLevel worldIn, EntityMaid maid, long gameTimeIn) {
         LivingEntity owner = maid.getOwner();
