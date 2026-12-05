@@ -287,6 +287,15 @@ public class EntityMaid extends MaidManagerHost implements IEntity, CrossbowAtta
         return combatManager.isWithinMeleeAttackRange(target);
     }
 
+    /**
+     * 直接走原版 {@code Mob#isWithinMeleeAttackRange}：它读的是 {@code ATTACK_RANGE} 物品组件
+     * （矛这类武器把射程写在组件里），绕开女仆的好感度距离加成。
+     * 走位的 SetWalkTargetFromAttackTargetIfTargetOutOfReach 用的也是这个判据，两边同源。
+     */
+    public boolean isWithinVanillaMeleeAttackRange(LivingEntity target) {
+        return super.isWithinMeleeAttackRange(target);
+    }
+
     @Override
     public boolean doHurtTarget(ServerLevel level, Entity target) {
         return combatManager.doHurtTarget(level, target, super::doHurtTarget);

@@ -78,6 +78,11 @@ public class MaidCombatManager {
     }
 
     boolean isWithinMeleeAttackRange(LivingEntity target) {
+        // 26.3 把近战射程做成了物品组件（ATTACK_RANGE），矛的最小/最大距离都在里面。
+        // 物品自带射程时跟原版走，否则“停在哪”按组件、“出不出手”按好感度，两种口径会打架。
+        if (maid.getActiveItem().has(DataComponents.ATTACK_RANGE)) {
+            return maid.isWithinVanillaMeleeAttackRange(target);
+        }
         int favorability = maid.getFavorability();
         int attackPlusDistance = maid.getFavorabilityManager().getAttackDistancePlusByPoint(favorability);
         double attackDistance = maid.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE) + attackPlusDistance;
