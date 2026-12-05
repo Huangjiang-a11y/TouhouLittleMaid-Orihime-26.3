@@ -133,7 +133,7 @@ public class TaskAttack implements IAttackTask {
 
     private boolean farAway(LivingEntity target, EntityMaid maid) {
         // 与选目标共用同一条判据，见 IAttackTask.isTargetTooFar
-        return isTargetTooFar(maid, target);
+        return IAttackTask.isTargetTooFar(maid, target);
     }
 
     @Override
