@@ -45,7 +45,6 @@ import java.util.function.Predicate;
 
 public class TaskFeedAnimal implements IAttackTask {
     public static final Identifier UID = IdentifierUtil.modLoc("feed_animal");
-    private static final int MAX_STOP_ATTACK_DISTANCE = 8;
 
     @Override
     public Identifier getUid() {
@@ -86,7 +85,7 @@ public class TaskFeedAnimal implements IAttackTask {
 
     private Optional<? extends LivingEntity> findFirstValidAttackTarget(EntityMaid maid) {
         long animalCount = this.getEntities(maid)
-                .find(e -> maid.isWithinHome(e.blockPosition()))
+                .find(e -> !IAttackTask.isTargetTooFar(maid, e))
                 .filter(Entity::isAlive)
                 .filter(e -> e instanceof Animal).count();
 
@@ -95,7 +94,7 @@ public class TaskFeedAnimal implements IAttackTask {
         }
 
         return this.getEntities(maid)
-                .find(e -> maid.isWithinHome(e.blockPosition()))
+                .find(e -> !IAttackTask.isTargetTooFar(maid, e))
                 .filter(Entity::isAlive)
                 .filter(e -> e instanceof Animal)
                 .filter(e -> ((Animal) e).getAge() == 0)
@@ -164,7 +163,8 @@ public class TaskFeedAnimal implements IAttackTask {
     }
 
     private boolean farAway(LivingEntity target, EntityMaid maid) {
-        return maid.distanceTo(target) > MAX_STOP_ATTACK_DISTANCE;
+        // 与其它攻击任务共用同一条判据：量女仆自身到目标的距离，半径取 searchRadius
+        return IAttackTask.isTargetTooFar(maid, target);
     }
 
     @Override
