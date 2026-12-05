@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.entity.task;
 
+import com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid;
 import com.github.tartaricacid.touhoulittlemaid.api.task.IAttackTask;
 import com.github.tartaricacid.touhoulittlemaid.entity.ai.brain.task.MaidMeleeAttack;
 import com.github.tartaricacid.touhoulittlemaid.entity.ai.brain.task.MaidUseShieldTask;
@@ -124,7 +125,17 @@ public class TaskAttack implements IAttackTask {
     }
 
     private boolean hasAssaultWeapon(EntityMaid maid) {
-        return isWeapon(maid, maid.getMainHandItem());
+        boolean result = isWeapon(maid, maid.getMainHandItem());
+        if (!result && maid.tickCount % 100 == 0) {
+            ItemStack stack = maid.getMainHandItem();
+            TouhouLittleMaid.LOGGER.info("[maid-weapon] {} task={} hand={} count={} isWeapon={} components={} activities={} schedule={}",
+                    maid.getUUID(), maid.getTask().getUid(),
+                    stack.getItem().toString(), stack.getCount(), result,
+                    stack.getComponents().keySet().stream().map(Object::toString).sorted().toList(),
+                    maid.getBrain().getActiveActivities().stream().map(Object::toString).toList(),
+                    maid.getSchedule());
+        }
+        return result;
     }
 
     private boolean hasExtinguisher(EntityMaid maid) {
