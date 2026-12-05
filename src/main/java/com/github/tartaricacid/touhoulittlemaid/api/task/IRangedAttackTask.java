@@ -19,6 +19,10 @@ public interface IRangedAttackTask extends IAttackTask {
 
     /**
      * 寻找第一个可见目标，使用独立的方法，区别于 IAttackTask
+     * <p>
+     * 距离判据与保目标（farAway）共用 IAttackTask#isTargetTooFar：之前这里完全不判距离，
+     * 只看传感器给的范围，锁定后下一 tick 又因为"太远"被 StopAttackingIfTargetInvalid 清掉，
+     * 和近战是同一类抖动。
      *
      * @param maid 女仆
      * @return 第一个可视对象
@@ -36,13 +40,13 @@ public interface IRangedAttackTask extends IAttackTask {
         }
         // 首先尝试寻找不在岩浆中的目标
         for (LivingEntity e : memory.get()) {
-            if (maid.canAttack(e) && maid.canSee(e) && !e.isInLava()) {
+            if (maid.canAttack(e) && maid.canSee(e) && !e.isInLava() && !IAttackTask.isTargetTooFar(maid, e)) {
                 return Optional.of(e);
             }
         }
         // 如果未找到则尝试任何目标（包括岩浆中的）
         for (LivingEntity e : memory.get()) {
-            if (maid.canAttack(e) && maid.canSee(e)) {
+            if (maid.canAttack(e) && maid.canSee(e) && !IAttackTask.isTargetTooFar(maid, e)) {
                 return Optional.of(e);
             }
         }

@@ -132,15 +132,8 @@ public class TaskAttack implements IAttackTask {
     }
 
     private boolean farAway(LivingEntity target, EntityMaid maid) {
-        if (!target.isAlive()) {
-            return true;
-        }
-        boolean enable = maid.isHomeModeEnable();
-        float radius = maid.getHomeRadius();
-        if (!enable && maid.getOwner() != null) {
-            return maid.getOwner().distanceTo(target) > radius;
-        }
-        return maid.distanceTo(target) > radius;
+        // 与选目标共用同一条判据，见 IAttackTask.isTargetTooFar
+        return isTargetTooFar(maid, target);
     }
 
     @Override

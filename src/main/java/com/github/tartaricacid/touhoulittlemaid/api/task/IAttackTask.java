@@ -44,8 +44,24 @@ public interface IAttackTask extends IMaidTask {
             return revenge;
         }
         Optional<? extends LivingEntity> found = maid.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).flatMap(
-                mobs -> mobs.findClosest((e) -> maid.canAttack(e) && maid.isWithinHome(e.blockPosition())));
+                mobs -> mobs.findClosest((e) -> maid.canAttack(e) && !isTargetTooFar(maid, e)));
         return found;
+    }
+
+    /**
+     * 目标是否已经超出「该放弃」的距离。
+     * <p>
+     * 统一口径：量的是女仆自身到目标的距离，半径取任务自己的 {@link IMaidTask#searchRadius}
+     * （默认等于工作范围，也就是原本的 homeRadius）。
+     * <p>
+     * 选目标和保目标必须用同一条判据。之前近战在非家模式下量的是「主人到目标」的距离，
+     * 而选目标那一步用的是 {@code isWithinHome(blockPosition())}——非家模式下 hasHome() 为假，
+     * 该方法恒返回 true，等于完全不设限。于是先把远处目标锁进来，下一 tick 又被
+     * StopAttackingIfTargetInvalid 判成"太远"清掉，来回抖动；被她远处攻击者打时，
+     * 复仇目标也会在同一 tick 内被清掉，表现就是"打了不还手"。
+     */
+    static boolean isTargetTooFar(EntityMaid maid, LivingEntity target) {
+        return !target.isAlive() || maid.distanceTo(target) > maid.getTask().searchRadius(maid);
     }
 
     /**
