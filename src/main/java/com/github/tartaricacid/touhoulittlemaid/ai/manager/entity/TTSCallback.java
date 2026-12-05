@@ -45,11 +45,19 @@ public class TTSCallback implements ResponseCallback<byte[]> {
 
     @Override
     public void onSuccess(byte[] data) {
+        // 下面两处原先都是静默 return：音频已经合成好了（还花了钱），却在最后一步被丢掉，
+        // 玩家看到的“气泡出字、没有声音”和“根本没发起合成”一模一样。每一条丢弃都要说出自己是谁。
         if (!(maid.level instanceof ServerLevel serverLevel)) {
+            TouhouLittleMaid.LOGGER.warn("Dropped synthesized TTS audio for maid {}: she is no longer on a server level",
+                    maid.getId());
             return;
         }
         LivingEntity owner = maid.getOwner();
         if (!(owner instanceof ServerPlayer player)) {
+            TouhouLittleMaid.LOGGER.warn(
+                    "Dropped synthesized TTS audio for maid {}: her owner is not reachable in {}"
+                            + " (offline, or in another dimension; audio is only ever sent to the owner)",
+                    maid.getId(), serverLevel.dimension().identifier());
             return;
         }
         MinecraftServer server = serverLevel.getServer();

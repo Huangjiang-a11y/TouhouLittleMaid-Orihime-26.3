@@ -49,6 +49,20 @@ public class BackupCommand {
         return root;
     }
 
+    /**
+     * 回执同时发给命令源和被选中的玩家。
+     * <p>
+     * 原实现一条也不发给命令源，只发给 EntityArgument 选中的玩家，于是从服务器控制台跑
+     * {@code /tlm backup get <玩家>} 永远一片安静，看起来像命令失效，实际上执行成功了，
+     * 消息全进了那个玩家的聊天栏。源与目标相同时只发一份；第二个参数 false，不广播给其他管理员。
+     */
+    private static void reply(CommandContext<CommandSourceStack> context, ServerPlayer player, Component message) {
+        context.getSource().sendSuccess(() -> message, false);
+        if (context.getSource().getEntity() != player) {
+            reply(context, player, message);
+        }
+    }
+
     private static String getFormattedTime(long timestamp) {
         LocalDateTime dateTime = LocalDateTime.ofEpochSecond(timestamp / 1000, 0, ZoneOffset.UTC);
         return dateTime.format(DateTimeFormatter.ofPattern("(MM/dd HH:mm)"));
@@ -61,7 +75,7 @@ public class BackupCommand {
         // 如果没找到
         if (maidIndexMap.isEmpty()) {
             MutableComponent error = Component.translatable("message.touhou_little_maid.maid_backup.player.no_data", player.getScoreboardName());
-            player.sendSystemMessage(error.withStyle(ChatFormatting.RED));
+            reply(context, player, error.withStyle(ChatFormatting.RED));
             return Command.SINGLE_SUCCESS;
         }
 
@@ -78,7 +92,7 @@ public class BackupCommand {
                 ));
 
         MutableComponent separator = Component.translatable("message.touhou_little_maid.maid_backup.player.separator", player.getScoreboardName());
-        player.sendSystemMessage(separator.withStyle(ChatFormatting.DARK_GREEN));
+        reply(context, player, separator.withStyle(ChatFormatting.DARK_GREEN));
 
         // 把女仆的信息按行打印出来，显示名称、坐标和维度
         int index = 1;
@@ -96,7 +110,7 @@ public class BackupCommand {
 
             MutableComponent dimension = Component.translatable("tooltips.touhou_little_maid.fox_scroll.dimension", data.dimension());
             MutableComponent pos = Component.translatable("tooltips.touhou_little_maid.fox_scroll.position", data.pos().toShortString());
-            String command = "/tlm backup get @s %s".formatted(id);
+            String command = "/tlm backup get %s %s".formatted(player.getScoreboardName(), id);
 
             HoverEvent hoverEvent = new HoverEvent.ShowText(CommonComponents.joinLines(dimension, pos));
             ClickEvent clickEvent = new ClickEvent.RunCommand(command);
@@ -104,7 +118,7 @@ public class BackupCommand {
             msg.withStyle(style -> style.withHoverEvent(hoverEvent))
                     .withStyle(style -> style.withClickEvent(clickEvent));
 
-            player.sendSystemMessage(msg);
+            reply(context, player, msg);
             index++;
         }
 
@@ -119,22 +133,22 @@ public class BackupCommand {
         var indexData = maidIndexMap.get(uuid);
         if (indexData == null) {
             MutableComponent error = Component.translatable("message.touhou_little_maid.maid_backup.maid.not_found", uuid);
-            player.sendSystemMessage(error.withStyle(ChatFormatting.RED));
+            reply(context, player, error.withStyle(ChatFormatting.RED));
             return Command.SINGLE_SUCCESS;
         }
 
         MutableComponent separator = Component.translatable("message.touhou_little_maid.maid_backup.maid.separator", indexData.name());
-        player.sendSystemMessage(separator.withStyle(ChatFormatting.DARK_GREEN));
+        reply(context, player, separator.withStyle(ChatFormatting.DARK_GREEN));
 
         var backupFiles = MaidBackupsManager.getMaidBackupFiles(player, uuid);
         for (String backupFile : backupFiles) {
             MutableComponent msg = Component.literal(backupFile).withStyle(ChatFormatting.DARK_PURPLE);
 
-            String command = "/tlm backup get @s %s \"%s\"".formatted(uuid, backupFile);
+            String command = "/tlm backup get %s %s \"%s\"".formatted(player.getScoreboardName(), uuid, backupFile);
             ClickEvent clickEvent = new ClickEvent.RunCommand(command);
             msg.withStyle(style -> style.withClickEvent(clickEvent));
 
-            player.sendSystemMessage(msg);
+            reply(context, player, msg);
         }
 
         return Command.SINGLE_SUCCESS;
@@ -148,7 +162,7 @@ public class BackupCommand {
         CompoundTag backupData = MaidBackupsManager.getMaidBackFile(player, uuid, fileName);
         if (backupData.isEmpty()) {
             MutableComponent error = Component.translatable("message.touhou_little_maid.maid_backup.file.not_found", fileName);
-            player.sendSystemMessage(error.withStyle(ChatFormatting.RED));
+            reply(context, player, error.withStyle(ChatFormatting.RED));
             return Command.SINGLE_SUCCESS;
         }
 
@@ -157,7 +171,7 @@ public class BackupCommand {
 
         // 发送成功信息
         MutableComponent success = Component.translatable("message.touhou_little_maid.maid_backup.file.success", fileName);
-        player.sendSystemMessage(success.withStyle(ChatFormatting.GREEN));
+        reply(context, player, success.withStyle(ChatFormatting.GREEN));
         return Command.SINGLE_SUCCESS;
     }
 }

@@ -95,11 +95,20 @@ public class DebugMaidManager {
      * @param maid   女仆
      */
     public static void removeDebuggingMaid(ServerPlayer player, EntityMaid maid) {
-        if (PLAYER_DEBUGGING_MAID.containsKey(player.getUUID())) {
-            PLAYER_DEBUGGING_MAID.get(player.getUUID()).remove(maid.getUUID());
+        var maidIds = PLAYER_DEBUGGING_MAID.get(player.getUUID());
+        if (maidIds != null) {
+            maidIds.remove(maid.getUUID());
+            // 空集合也一起删掉，否则这两个表会按玩家/女仆数无上限地留下空壳
+            if (maidIds.isEmpty()) {
+                PLAYER_DEBUGGING_MAID.remove(player.getUUID());
+            }
         }
-        if (MAID_DEBUGGING_PLAYER.containsKey(maid.getUUID())) {
-            MAID_DEBUGGING_PLAYER.get(maid.getUUID()).remove(player.getUUID());
+        var playerIds = MAID_DEBUGGING_PLAYER.get(maid.getUUID());
+        if (playerIds != null) {
+            playerIds.remove(player.getUUID());
+            if (playerIds.isEmpty()) {
+                MAID_DEBUGGING_PLAYER.remove(maid.getUUID());
+            }
         }
     }
 

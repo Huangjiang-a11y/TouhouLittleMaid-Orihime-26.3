@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.ai.manager.entity;
 
+import com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid;
 import com.github.tartaricacid.touhoulittlemaid.ai.manager.entity.summary.HistorySummaryManager;
 import com.github.tartaricacid.touhoulittlemaid.ai.manager.setting.papi.PapiReplacer;
 import com.github.tartaricacid.touhoulittlemaid.ai.manager.setting.papi.StringConstant;
@@ -210,7 +211,10 @@ public final class MaidAIChatManager extends MaidAIChatData {
     }
 
     private void onPlaySoundLocal(String name, String chatText, String ttsText, TTSConfig config, TTSSystemServices services, long waitingChatBubbleId) {
+        // 系统语音也只发给主人，主人解析不到就什么都不发；与云端那条路保持同样的可诊断性。
         if (!(maid.level instanceof ServerLevel serverLevel)) {
+            TouhouLittleMaid.LOGGER.warn("Dropped system TTS request for maid {}: she is no longer on a server level",
+                    maid.getId());
             return;
         }
         MinecraftServer server = serverLevel.getServer();
@@ -218,6 +222,11 @@ public final class MaidAIChatManager extends MaidAIChatData {
             if (maid.getOwner() instanceof ServerPlayer player) {
                 TTSSystemAudioToClientPackage message = new TTSSystemAudioToClientPackage(name, ttsText, config, services);
                 ServerPlayNetworking.send(player, message);
+            } else {
+                TouhouLittleMaid.LOGGER.warn(
+                        "Dropped system TTS request for maid {}: her owner is not reachable in {}"
+                                + " (offline, or in another dimension; speech is only ever sent to the owner)",
+                        maid.getId(), serverLevel.dimension().identifier());
             }
             maid.getChatBubbleManager().addLLMChatText(chatText, waitingChatBubbleId);
         });

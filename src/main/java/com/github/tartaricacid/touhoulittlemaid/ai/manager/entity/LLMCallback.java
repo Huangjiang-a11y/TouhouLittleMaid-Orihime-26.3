@@ -13,6 +13,7 @@ import com.github.tartaricacid.touhoulittlemaid.ai.service.llm.openai.response.F
 import com.github.tartaricacid.touhoulittlemaid.ai.service.llm.openai.response.Message;
 import com.github.tartaricacid.touhoulittlemaid.ai.service.llm.openai.response.ToolCall;
 import com.github.tartaricacid.touhoulittlemaid.ai.service.tts.TTSSite;
+import com.github.tartaricacid.touhoulittlemaid.ai.service.tts.system.TTSSystemSite;
 import com.github.tartaricacid.touhoulittlemaid.config.subconfig.AIConfig;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.google.common.collect.Lists;
@@ -36,6 +37,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.StringJoiner;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
 
 public class LLMCallback implements ResponseCallback<ResponseChat> {
@@ -47,6 +49,10 @@ public class LLMCallback implements ResponseCallback<ResponseChat> {
      * 每个工具最大只允许重复调用两次，避免疯狂循环调用
      */
     private static final int MAX_REPEAT_TOOL_BATCH_COUNT = 2;
+    /**
+     * 已经为“静默回落到系统语音”告警过的站点 id
+     */
+    private static final Set<String> SYSTEM_FALLBACK_WARNED = ConcurrentHashMap.newKeySet();
     /**
      * 当前正在对话的女仆对象
      */
@@ -181,15 +187,65 @@ public class LLMCallback implements ResponseCallback<ResponseChat> {
 
         TTSSite site = chatManager.getTTSSite();
         if (AIConfig.TTS_ENABLED.get() && site != null && site.enabled()) {
+            logSystemVoiceFallback(site);
             // TODO 部分多模态模型，是直接在 LLM 回应的 JSON 里添加 TTS 信息
             // TODO 故需要考虑这种情况
             chatManager.tts(site, chatText, ttsText, waitingChatBubbleId);
         } else {
+            logSilentReply(site);
             if (StringUtils.isNotBlank(chatText) && maid.level instanceof ServerLevel serverLevel) {
                 MinecraftServer server = serverLevel.getServer();
                 server.submit(() -> maid.getChatBubbleManager().addLLMChatText(chatText, waitingChatBubbleId));
             }
         }
+    }
+
+    /**
+     * 这条分支是“女仆回了话却一声不吭”的来源之一，而它原先什么都不打。
+     * <p>
+     * 三种成因在玩家侧表现完全一样——气泡出字、没有红字、没有声音——处置却不同：
+     * 世界配置关了 TTS 要去开，女仆被设成“不发声”要去界面改，站点被禁要去站点编辑器启用。
+     * 不记的话，排查时所有会打日志的环节都是干净的，剩下的全在这条不打日志的分支上。
+     */
+    private void logSilentReply(@Nullable TTSSite site) {
+        String reason;
+        if (!AIConfig.TTS_ENABLED.get()) {
+            reason = "the TTS_ENABLED config is off";
+        } else if (site == null) {
+            reason = "her voice is set to \"no speech\"";
+        } else {
+            reason = "the TTS site '%s' is disabled".formatted(site.id());
+        }
+        TouhouLittleMaid.LOGGER.warn("Maid {} replied without speech: {}", maid.getId(), reason);
+    }
+
+    /**
+     * 这条分支“成功”了，但成功的是旁白，不是合成。
+     * <p>
+     * {@code MaidAIChatData.getTTSSite} 在站点找不到或被禁时无条件回落到 system 站点，而该站点默认
+     * 存在且默认启用，所以“站点配错”会被静默翻译成“改用客户端 MC 旁白”——旁白既不产生音频包也不发
+     * HTTP 请求，服务端与客户端日志因此全都是干净的，症状与“TTS 整个坏掉”一模一样。
+     * 女仆存的 ttsSite 一个字都没改，玩家界面和管理员的站点点表看起来也都正常，只有听的人知道不对。
+     * 按“配错的那个站点 id”去重，配置错误是恒定的，每句话都吼一遍只会淹掉日志。
+     */
+    private void logSystemVoiceFallback(TTSSite resolved) {
+        if (!TTSSystemSite.API_TYPE.equals(resolved.id())) {
+            return;
+        }
+        String requested = chatManager.ttsSite;
+        if (StringUtils.isBlank(requested) || TTSSystemSite.API_TYPE.equals(requested)) {
+            // 没选站点、或本来就选的系统语音，都是设计内行为，不是回落
+            return;
+        }
+        if (!SYSTEM_FALLBACK_WARNED.add(requested)) {
+            return;
+        }
+        TouhouLittleMaid.LOGGER.warn(
+                "Maid {} is speaking through the client-side narrator instead of synthesis site '{}':"
+                        + " that site is missing from this server's site table or is disabled."
+                        + " The system voice sends no audio and makes no request, so this looks exactly like"
+                        + " \"TTS is broken\" while every log stays clean.",
+                maid.getId(), requested);
     }
 
     /**
