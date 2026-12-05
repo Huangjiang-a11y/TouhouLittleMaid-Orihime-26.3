@@ -49,9 +49,7 @@ public interface IAttackTask extends IMaidTask {
         }
         Optional<? extends LivingEntity> found = maid.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).flatMap(
                 mobs -> mobs.findClosest((e) -> maid.canAttack(e) && maid.isWithinHome(e.blockPosition())));
-        if (found.isEmpty()) {
-            logEmptyTargetReason(maid);
-        }
+        logTargetSelection(maid, found.orElse(null));
         return found;
     }
 
@@ -86,7 +84,7 @@ public interface IAttackTask extends IMaidTask {
      * 【临时诊断，定位完就删】攻击任务选不到目标时，把最近的活体实体和两道判据的原因打出来。
      * 每 100 tick 最多一条，避免刷屏。
      */
-    private static void logEmptyTargetReason(EntityMaid maid) {
+    private static void logTargetSelection(EntityMaid maid, LivingEntity found) {
         if (maid.tickCount % 100 != 0) {
             return;
         }
@@ -111,9 +109,11 @@ public interface IAttackTask extends IMaidTask {
                     + "(atk=" + maid.canAttack(e) + ",home=" + maid.isWithinHome(e.blockPosition())
                     + ",see=" + maid.canSee(e) + ")";
         }).toList().toString();
-        TouhouLittleMaid.LOGGER.info("[maid-target] {} task={} nearby={} attackable={} inHome={} homeMode={} homeRadius={} nearest3={}",
-                maid.getUUID(), maid.getTask().getUid(), list.size(), attackable, withinHome,
-                maid.isHomeModeEnable(), maid.getHomeRadius(), nearest3);
+        TouhouLittleMaid.LOGGER.info("[maid-target] {} task={} found={} nearby={} attackable={} inHome={} homeMode={} homeRadius={} activities={} nearest3={}",
+                maid.getUUID(), maid.getTask().getUid(),
+                found == null ? "none" : BuiltInRegistries.ENTITY_TYPE.getKey(found.getType()).getPath(),
+                list.size(), attackable, withinHome, maid.isHomeModeEnable(), maid.getHomeRadius(),
+                maid.getBrain().getActiveActivities().stream().map(a -> a.getName()).toList(), nearest3);
     }
 
     static boolean isRevengeFresh(int nowTick, int hurtTimestamp) {
