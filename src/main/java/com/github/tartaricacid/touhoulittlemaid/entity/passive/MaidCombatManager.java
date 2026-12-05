@@ -75,28 +75,6 @@ public class MaidCombatManager {
                 maid.stopUsingItem();
             }
         }
-        logCombatState();
-    }
-
-    private void logCombatState() {
-        if (maid.tickCount % 100 != 0) {
-            return;
-        }
-        var brain = maid.getBrain();
-        LivingEntity target = brain.getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.ATTACK_TARGET).orElse(null);
-        boolean walkTarget = brain.getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET).isPresent();
-        boolean path = brain.getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.PATH).isPresent();
-        LivingEntity hurtBy = maid.getLastHurtByMob();
-        com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid.LOGGER.info(
-                "[maid-combat] {} task={} target={} dist={} alive={} walkTarget={} path={} activities={} hurtBy={} hurtAge={}",
-                maid.getUUID(), maid.getTask().getUid(),
-                target == null ? "none" : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).getPath(),
-                target == null ? "-" : String.format("%.1f", Math.sqrt(maid.distanceToSqr(target))),
-                target == null ? "-" : target.isAlive(),
-                walkTarget, path,
-                brain.getActiveActivities().stream().map(net.minecraft.world.entity.schedule.Activity::getName).toList(),
-                hurtBy == null ? "none" : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(hurtBy.getType()).getPath(),
-                maid.tickCount - maid.getLastHurtByMobTimestamp());
     }
 
     boolean isWithinMeleeAttackRange(LivingEntity target) {
@@ -155,14 +133,6 @@ public class MaidCombatManager {
         MaidAttackEvent.CALLBACK.invoker().post(event);
         if (event.isCanceled()) {
             return false;
-        }
-        if (source.getEntity() instanceof LivingEntity attacker) {
-            com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid.LOGGER.info(
-                    "[maid-hurt] {} by={} canAttack={} lastHurtByMob={} age={} task={}",
-                    maid.getUUID(), net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(attacker.getType()).getPath(),
-                    maid.canAttack(attacker),
-                    maid.getLastHurtByMob() == null ? "none" : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(maid.getLastHurtByMob().getType()).getPath(),
-                    maid.tickCount - maid.getLastHurtByMobTimestamp(), maid.getTask().getUid());
         }
         if (source.getEntity() instanceof Player player && maid.isAlliedTo(player)) {
             // 主人和同 Team 玩家对自己女仆的伤害数值为 1/5，最大为 2

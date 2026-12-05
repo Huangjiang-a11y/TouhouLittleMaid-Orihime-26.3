@@ -1,6 +1,5 @@
 package com.github.tartaricacid.touhoulittlemaid.api.task;
 
-import com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid;
 import com.github.tartaricacid.touhoulittlemaid.config.subconfig.MaidConfig;
 import com.github.tartaricacid.touhoulittlemaid.entity.data.AttackListData;
 import com.github.tartaricacid.touhoulittlemaid.entity.item.AbstractEntityFromItem;
@@ -25,9 +24,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
 import java.util.Optional;
 
 import static com.github.tartaricacid.touhoulittlemaid.init.InitDataAttachment.ATTACK_LIST;
@@ -49,7 +45,6 @@ public interface IAttackTask extends IMaidTask {
         }
         Optional<? extends LivingEntity> found = maid.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).flatMap(
                 mobs -> mobs.findClosest((e) -> maid.canAttack(e) && maid.isWithinHome(e.blockPosition())));
-        logTargetSelection(maid, found.orElse(null));
         return found;
     }
 
@@ -78,42 +73,6 @@ public interface IAttackTask extends IMaidTask {
             return Optional.of(selfAttacker);
         }
         return Optional.empty();
-    }
-
-    /**
-     * 【临时诊断，定位完就删】攻击任务选不到目标时，把最近的活体实体和两道判据的原因打出来。
-     * 每 100 tick 最多一条，避免刷屏。
-     */
-    private static void logTargetSelection(EntityMaid maid, LivingEntity found) {
-        if (maid.tickCount % 100 != 0) {
-            return;
-        }
-        var brain = maid.getBrain();
-        var memory = brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
-        if (memory.isEmpty()) {
-            TouhouLittleMaid.LOGGER.info("[maid-target] {} task={} NEAREST_VISIBLE_LIVING_ENTITIES absent", maid.getUUID(), maid.getTask().getUid());
-            return;
-        }
-        List<LivingEntity> list = new ArrayList<>();
-        for (LivingEntity e : memory.get().nearbyEntities()) {
-            if (e != maid) {
-                list.add(e);
-            }
-        }
-        list.sort(Comparator.comparingDouble(maid::distanceToSqr));
-        long attackable = list.stream().filter(maid::canAttack).count();
-        long withinHome = list.stream().filter(e -> maid.isWithinHome(e.blockPosition())).count();
-        String nearest3 = list.stream().limit(3).map(e -> {
-            Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
-            return id.getPath() + "@" + String.format("%.1f", Math.sqrt(maid.distanceToSqr(e)))
-                    + "(atk=" + maid.canAttack(e) + ",home=" + maid.isWithinHome(e.blockPosition())
-                    + ",see=" + maid.canSee(e) + ")";
-        }).toList().toString();
-        TouhouLittleMaid.LOGGER.info("[maid-target] {} task={} found={} nearby={} attackable={} inHome={} homeMode={} homeRadius={} activities={} nearest3={}",
-                maid.getUUID(), maid.getTask().getUid(),
-                found == null ? "none" : BuiltInRegistries.ENTITY_TYPE.getKey(found.getType()).getPath(),
-                list.size(), attackable, withinHome, maid.isHomeModeEnable(), maid.getHomeRadius(),
-                maid.getBrain().getActiveActivities().stream().map(a -> a.getName()).toList(), nearest3);
     }
 
     static boolean isRevengeFresh(int nowTick, int hurtTimestamp) {
