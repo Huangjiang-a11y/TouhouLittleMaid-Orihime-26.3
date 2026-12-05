@@ -101,12 +101,12 @@ public class MaidCombatManager {
         if (result) {
             // 尝试使用横扫之刃
             this.doSweepHurt(target);
-            // 调用 hurtEnemy 来实现耐久消耗和部分其他功能
+            // Item.hurtEnemy 给御币这类自定义行为用；耐久消耗在 26.3 挪到了 ItemStack.postHurtEnemy
+            // （读 WEAPON 组件的 itemDamagePerAttack 后 hurtAndBreak），直接调 Item.postHurtEnemy 是空实现
             ItemStack mainHandItem = maid.getMainHandItem();
-            Item item = mainHandItem.getItem();
             if (target instanceof LivingEntity livingEntity) {
-                item.hurtEnemy(mainHandItem, livingEntity, maid);
-                item.postHurtEnemy(mainHandItem, livingEntity, maid);
+                mainHandItem.getItem().hurtEnemy(mainHandItem, livingEntity, maid);
+                mainHandItem.postHurtEnemy(livingEntity, maid);
             }
         }
 
