@@ -25,6 +25,9 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
 
 import static com.github.tartaricacid.touhoulittlemaid.init.InitDataAttachment.ATTACK_LIST;
@@ -93,27 +96,24 @@ public interface IAttackTask extends IMaidTask {
             TouhouLittleMaid.LOGGER.info("[maid-target] {} task={} NEAREST_VISIBLE_LIVING_ENTITIES absent", maid.getUUID(), maid.getTask().getUid());
             return;
         }
-        LivingEntity nearest = null;
-        double nearestDist = Double.MAX_VALUE;
+        List<LivingEntity> list = new ArrayList<>();
         for (LivingEntity e : memory.get().nearbyEntities()) {
-            if (e == maid) {
-                continue;
-            }
-            double d = maid.distanceToSqr(e);
-            if (d < nearestDist) {
-                nearestDist = d;
-                nearest = e;
+            if (e != maid) {
+                list.add(e);
             }
         }
-        if (nearest == null) {
-            TouhouLittleMaid.LOGGER.info("[maid-target] {} task={} no other living entity in sensor", maid.getUUID(), maid.getTask().getUid());
-            return;
-        }
-        TouhouLittleMaid.LOGGER.info("[maid-target] {} task={} nearest={} dist={} canAttack={} inHome={} canSee={}",
-                maid.getUUID(), maid.getTask().getUid(),
-                net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(nearest.getType()),
-                String.format("%.1f", Math.sqrt(nearestDist)),
-                maid.canAttack(nearest), maid.isWithinHome(nearest.blockPosition()), maid.canSee(nearest));
+        list.sort(Comparator.comparingDouble(maid::distanceToSqr));
+        long attackable = list.stream().filter(maid::canAttack).count();
+        long withinHome = list.stream().filter(e -> maid.isWithinHome(e.blockPosition())).count();
+        String nearest3 = list.stream().limit(3).map(e -> {
+            Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
+            return id.getPath() + "@" + String.format("%.1f", Math.sqrt(maid.distanceToSqr(e)))
+                    + "(atk=" + maid.canAttack(e) + ",home=" + maid.isWithinHome(e.blockPosition())
+                    + ",see=" + maid.canSee(e) + ")";
+        }).toList().toString();
+        TouhouLittleMaid.LOGGER.info("[maid-target] {} task={} nearby={} attackable={} inHome={} homeMode={} homeRadius={} nearest3={}",
+                maid.getUUID(), maid.getTask().getUid(), list.size(), attackable, withinHome,
+                maid.isHomeModeEnable(), maid.getHomeRadius(), nearest3);
     }
 
     static boolean isRevengeFresh(int nowTick, int hurtTimestamp) {
