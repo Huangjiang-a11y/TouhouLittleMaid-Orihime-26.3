@@ -7,6 +7,7 @@ import com.github.tartaricacid.touhoulittlemaid.client.gui.entity.maid.task.Defa
 import com.github.tartaricacid.touhoulittlemaid.client.gui.item.PicnicBasketContainerScreen;
 import com.github.tartaricacid.touhoulittlemaid.client.gui.item.WirelessIOContainerGui;
 import com.github.tartaricacid.touhoulittlemaid.compat.curios.CuriosCompat;
+import com.github.tartaricacid.touhoulittlemaid.compat.curios.client.MaidTrinketsScreen;
 import com.github.tartaricacid.touhoulittlemaid.init.InitContainer;
 import com.github.tartaricacid.touhoulittlemaid.init.registry.CompatRegistry;
 import net.fabricmc.loader.api.FabricLoader;
@@ -28,8 +29,9 @@ public final class InitContainerGui {
         MenuScreens.register(InitContainer.ATTACK_TASK_CONFIG, AttackTaskConfigGui::new);
 
         // trinkets 兼容
-        if (FabricLoader.getInstance().isModLoaded(CompatRegistry.TRINKETS)) {
-            CuriosCompat.registerScreen();
+        if (FabricLoader.getInstance().isModLoaded(CompatRegistry.TRINKETS) && InitContainer.MAID_TRINKETS_CONTAINER != null) {
+            MenuScreens.register(InitContainer.MAID_TRINKETS_CONTAINER, MaidTrinketsScreen::new);
         }
+        CuriosCompat.registerScreen();
     }
 }

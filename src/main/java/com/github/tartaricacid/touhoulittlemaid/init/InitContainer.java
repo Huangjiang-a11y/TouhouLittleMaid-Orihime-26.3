@@ -2,6 +2,8 @@ package com.github.tartaricacid.touhoulittlemaid.init;
 
 import com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid;
 import com.github.tartaricacid.touhoulittlemaid.init.registry.CompatRegistry;
+import com.github.tartaricacid.touhoulittlemaid.compat.curios.menu.MaidTrinketsContainer;
+import com.github.tartaricacid.touhoulittlemaid.init.registry.CompatRegistry;
 import com.github.tartaricacid.touhoulittlemaid.inventory.container.backpack.*;
 import com.github.tartaricacid.touhoulittlemaid.inventory.container.config.MaidConfigContainer;
 import com.github.tartaricacid.touhoulittlemaid.inventory.container.other.PicnicBasketContainer;
@@ -27,6 +29,11 @@ public final class InitContainer {
     public static final MenuType<MiddleBackpackContainer> MAID_MIDDLE_BACKPACK_CONTAINER = register("maid_middle_backpack_container", MiddleBackpackContainer.TYPE);
     public static final MenuType<BigBackpackContainer> MAID_BIG_BACKPACK_CONTAINER = register("maid_big_backpack_container", BigBackpackContainer.TYPE);
     public static final MenuType<BaubleContainer> MAID_BAUBLE_CONTAINER = register("maid_bauble_container", BaubleContainer.TYPE);
+    /**
+     * 女仆 Trinkets 饰品页。没装 Trinkets 时不注册，和屏幕注册保持同一条件。
+     */
+    public static final MenuType<MaidTrinketsContainer> MAID_TRINKETS_CONTAINER = FabricLoader.getInstance().isModLoaded(CompatRegistry.TRINKETS)
+            ? register("maid_trinkets_container", MaidTrinketsContainer.TYPE) : null;
 
     public static final MenuType<MaidConfigContainer> MAID_CONFIG_CONTAINER = register("maid_config_container", MaidConfigContainer.TYPE);
     public static final MenuType<WirelessIOContainer> WIRELESS_IO_CONTAINER = register("wireless_io_container", WirelessIOContainer.TYPE);
