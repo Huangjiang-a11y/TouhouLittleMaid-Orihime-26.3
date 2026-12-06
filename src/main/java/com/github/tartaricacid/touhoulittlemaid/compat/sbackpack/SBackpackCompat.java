@@ -1,0 +1,49 @@
+package com.github.tartaricacid.touhoulittlemaid.compat.sbackpack;
+
+import com.github.tartaricacid.touhoulittlemaid.api.event.InteractMaidEvent;
+import com.github.tartaricacid.touhoulittlemaid.compat.extracontainer.BackpackProvider;
+import com.github.tartaricacid.touhoulittlemaid.compat.extracontainer.ContainerRef;
+import com.github.tartaricacid.touhoulittlemaid.compat.extracontainer.ExtraContainerManager;
+import com.github.tartaricacid.touhoulittlemaid.compat.sbackpack.curios.SBackpackSlotRef;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * 精妙背包（Sophisticated Backpacks，非官方 Fabric 续作）兼容。
+ * <p>
+ * 与上游 1.21 的差别只在两处，都写在各自的实现里：
+ * 一是 NeoForge 事件总线换成 Fabric 的 {@link InteractMaidEvent} 回调；
+ * 二是流体接口换成 Fabric Transfer API（见 {@link BackpackRightClickMaidEvent}）。
+ */
+public final class SBackpackCompat {
+    public static final String ID = "sophisticatedbackpacks";
+    private static boolean loaded = false;
+
+    private SBackpackCompat() {
+    }
+
+    public static void init() {
+        loaded = true;
+        InteractMaidEvent.CALLBACK.register(BackpackRightClickMaidEvent::onClickMaid);
+        ExtraContainerManager.register(new SBackpackProvider());
+    }
+
+    public static boolean isLoaded() {
+        return loaded;
+    }
+
+    public static boolean isBackpack(ItemStack stack) {
+        return loaded && SBackpackCompatInner.isBackpack(stack);
+    }
+
+    private static final class SBackpackProvider implements BackpackProvider {
+        @Override
+        public boolean isBackpack(ItemStack stack) {
+            return SBackpackCompatInner.isBackpack(stack);
+        }
+
+        @Override
+        public ContainerRef createSlotRef(String slotType, int slotIndex) {
+            return new SBackpackSlotRef(slotType, slotIndex);
+        }
+    }
+}

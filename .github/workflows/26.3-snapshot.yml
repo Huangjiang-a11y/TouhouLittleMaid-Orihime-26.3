@@ -61,6 +61,12 @@ jobs:
             "https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/download/26.3%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R1/TACZ-Refabricated-26.3-1.2.0%2Bfabric.26.3.R1.jar"
           echo "016b7a33a634b1964460d30c81f57aab9b4beae78673f1729f653cee3673e09e  libs/create-fly-26.3-6.0.9-2.jar" | sha256sum -c -
           echo "e9243c9e0c799829079b26671a0fa8a25361ed0994e09f1629ee40a971999d08  libs/tacz-refabricated-26.3-1.2.0.jar" | sha256sum -c -
+          curl -fsSL -o libs/sophisticatedbackpacks-3.24.1.6-fabric-26.3.jar \
+            https://github.com/Huziyang520/Sophisticated-Backpacks-Unofficial-Fabric-Continuation/releases/download/v3.24.1.6-26.3/sophisticatedbackpacks-3.24.1.6-fabric-26.3.jar
+          curl -fsSL -o libs/sophisticatedcore-1.2.10.10-fabric-26.3.jar \
+            https://github.com/Huziyang520/Sophisticated-Core-Unofficial-Fabric-Continuation/releases/download/v1.2.10.10-26.3/sophisticatedcore-1.2.10.10-fabric-26.3.jar
+          echo "9fb1d23a6e775bc26f5e04ae5e91dab5abf9e5545f74203ddef1230f49672881  libs/sophisticatedbackpacks-3.24.1.6-fabric-26.3.jar" | sha256sum -c -
+          echo "fa6d9090ed28878d617cf39910aabea0b88bb43254dc6d5c21307c7c92f8ce14  libs/sophisticatedcore-1.2.10.10-fabric-26.3.jar" | sha256sum -c -
 
       - name: Build with Gradle
         run: |
