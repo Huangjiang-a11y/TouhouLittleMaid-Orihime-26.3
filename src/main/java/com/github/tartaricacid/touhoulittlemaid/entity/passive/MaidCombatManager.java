@@ -62,16 +62,31 @@ public class MaidCombatManager {
     }
 
     void aiStep() {
+        ItemStack offHandItem = maid.getOffhandItem();
+        boolean offhandCanBlock = offHandItem.has(DataComponents.BLOCKS_ATTACKS);
+
         if (this.passiveUseShieldTick > 0) {
-            // 如果没有拿着盾牌，直接取消计时，避免疯狂挥手
-            ItemStack offHandItem = maid.getItemInHand(InteractionHand.OFF_HAND);
-            if (offHandItem.has(DataComponents.BLOCKS_ATTACKS)) {
+            if (offhandCanBlock) {
                 this.passiveUseShieldTick--;
             } else {
-                this.passiveUseShieldTick = 1;
+                // 盾牌被拿走/换掉：计时直接清零，不要留 1 这个哨兵值
+                this.passiveUseShieldTick = 0;
             }
-            // 最后 1 tick 取消盾牌
+            // 计时结束取消盾牌
             if (this.passiveUseShieldTick == 1 && maid.isUsingItem() && maid.getUsedItemHand() == InteractionHand.OFF_HAND) {
+                maid.stopUsingItem();
+            }
+        }
+
+        // 兜底：正在用的副手物品已经不是手里那面盾（被玩家拿走、换成别的、或盾牌碎掉），
+        // 必须立刻 stopUsingItem，否则 useItem / 使用动画会一直卡在举盾状态，
+        // 女仆看上去“举着盾不放手”，攻击动画和后续动作都不对。
+        if (maid.isUsingItem() && maid.getUsedItemHand() == InteractionHand.OFF_HAND) {
+            ItemStack usingItem = maid.getUseItem();
+            boolean stale = usingItem.isEmpty() || !offhandCanBlock
+                    || !ItemStack.isSameItemSameComponents(usingItem, offHandItem);
+            if (stale) {
+                this.passiveUseShieldTick = 0;
                 maid.stopUsingItem();
             }
         }
