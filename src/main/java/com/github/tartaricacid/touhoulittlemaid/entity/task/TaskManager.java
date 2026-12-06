@@ -19,6 +19,12 @@ public final class TaskManager {
     private static final IMaidTask IDLE_TASK = new TaskIdle();
 
     private static Map<Identifier, IMaidTask> TASK_MAP = Maps.newHashMap();
+    /**
+     * 按注册时的字符串 id 直接索引。女仆的 TaskData 里存的就是字符串，
+     * 以前每次 getTask() 都要 Identifier.parse(...) 再查表——这个调用在
+     * 渲染状态提取、音效、粒子等路径里每帧/每 tick 都会走，属于白付的解析与分配。
+     */
+    private static Map<String, IMaidTask> TASK_ID_MAP = Maps.newHashMap();
     private static List<IMaidTask> TASK_INDEX = Lists.newArrayList();
 
     private TaskManager() {
@@ -57,6 +63,7 @@ public final class TaskManager {
             littleMaid.addMaidTask(manager);
         }
         TASK_MAP = ImmutableMap.copyOf(TASK_MAP);
+        TASK_ID_MAP = ImmutableMap.copyOf(TASK_ID_MAP);
         TASK_INDEX = ImmutableList.copyOf(TASK_INDEX);
     }
 
@@ -65,6 +72,15 @@ public final class TaskManager {
      */
     public static Optional<IMaidTask> findTask(Identifier uid) {
         return Optional.ofNullable(TASK_MAP.get(uid));
+    }
+
+    /**
+     * 字符串 id 版本，避免调用方为了查表先构造一个 Identifier。
+     * 查不到时返回待命任务，与原来 {@code findTask(...).orElse(getIdleTask())} 的行为一致。
+     */
+    public static IMaidTask findTask(String taskId) {
+        IMaidTask task = TASK_ID_MAP.get(taskId);
+        return task == null ? IDLE_TASK : task;
     }
 
     /**
@@ -100,6 +116,7 @@ public final class TaskManager {
      */
     public void add(IMaidTask task) {
         TASK_MAP.put(task.getUid(), task);
+        TASK_ID_MAP.put(task.getUid().toString(), task);
         TASK_INDEX.add(task);
     }
 }

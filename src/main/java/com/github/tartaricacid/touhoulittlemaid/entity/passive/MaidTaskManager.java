@@ -26,9 +26,9 @@ public class MaidTaskManager {
     }
 
     public IMaidTask getTask() {
-        String taskId = this.getData().taskId();
-        Identifier uid = Identifier.parse(taskId);
-        return TaskManager.findTask(uid).orElse(TaskManager.getIdleTask());
+        // getTask() 会被渲染状态提取、音效、粒子等路径频繁调用：
+        // 直接用字符串查表，别再每次解析 Identifier / 分配 Optional。
+        return TaskManager.findTask(this.getData().taskId());
     }
 
     public void setTask(IMaidTask task) {
