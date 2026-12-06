@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.compat.sbackpack;
 
+import cn.sh1rocu.touhoulittlemaid.TouhouLittleMaidFabric;
 import com.github.tartaricacid.touhoulittlemaid.api.event.InteractMaidEvent;
 import com.github.tartaricacid.touhoulittlemaid.compat.extracontainer.BackpackProvider;
 import com.github.tartaricacid.touhoulittlemaid.compat.extracontainer.ContainerRef;
@@ -24,7 +25,7 @@ public final class SBackpackCompat {
     public static void init() {
         loaded = true;
         // 放在 HIGH 阶段：先于女仆自己的背包/开界面处理器，避免被提前取消
-        InteractMaidEvent.CALLBACK.register(InteractMaidEvent.HIGH, BackpackRightClickMaidEvent::onClickMaid);
+        InteractMaidEvent.CALLBACK.register(TouhouLittleMaidFabric.HIGH, BackpackRightClickMaidEvent::onClickMaid);
         ExtraContainerManager.register(new SBackpackProvider());
     }
 
