@@ -3,7 +3,6 @@ package com.github.tartaricacid.touhoulittlemaid.compat.sbackpack;
 import com.github.tartaricacid.touhoulittlemaid.api.event.InteractMaidEvent;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackItem;
@@ -52,21 +51,12 @@ public final class BackpackRightClickMaidEvent {
             long count = XpHelper.experienceToLiquid(maidXp);
             try (Transaction tx = Transaction.openOuter()) {
                 long filled = fluid.insert(ModFluids.EXPERIENCE_TAG, count, ModFluids.XP_STILL.get(), tx, false);
-                if (filled < count) {
-                    // 之前是“能装多少装多少”，结果女仆身上剩一截、背包里装一截，
-                    // 看起来就是经验被分到两个地方。这里改成全有或全无：装不下就不动，
-                    // 攒够空间再来一次。
-                    long canStore = Math.round(XpHelper.liquidToExperience(filled));
-                    player.sendSystemMessage(Component.translatable(
-                            "message.touhou_little_maid.xp_pump.not_enough_space", canStore));
+                if (filled > 0) {
+                    maid.setExperience(maidXp - Math.round(XpHelper.liquidToExperience(filled)));
                     event.setCanceled(true);
-                    return;
+                    tx.commit();
                 }
-                maid.setExperience(0);
-                tx.commit();
-                player.sendSystemMessage(Component.translatable(
-                        "message.touhou_little_maid.xp_pump.extracted", maidXp));
-                // 罐满/成功都把这次右击吞掉，避免退化成打开女仆界面
+                // 罐满时也把这次右击吞掉，跟上游一致，避免退化成打开女仆界面
                 event.setCanceled(true);
             }
         });
