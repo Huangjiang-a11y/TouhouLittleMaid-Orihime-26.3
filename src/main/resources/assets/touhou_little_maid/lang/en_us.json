@@ -1016,5 +1016,6 @@
   "top.touhou_little_maid.entity_maid.task": "Mode: ",
   "touhou_little_maid.ponder.altar.header": "How to build an altar",
   "touhou_little_maid.ponder.altar.text_1": "Use Gohei click here to build the altar",
-  "touhou_little_maid.ponder.altar.text_2": "Paying attention to the direction of the click"
+  "touhou_little_maid.ponder.altar.text_2": "Paying attention to the direction of the click",
+  "gui.touhou_little_maid.trinkets": "Maid Trinkets"
 }

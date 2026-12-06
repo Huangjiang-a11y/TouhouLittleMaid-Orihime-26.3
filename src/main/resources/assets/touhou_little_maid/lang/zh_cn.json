@@ -1016,5 +1016,6 @@
   "top.touhou_little_maid.entity_maid.task": "模式：",
   "touhou_little_maid.ponder.altar.header": "如何搭建祭坛",
   "touhou_little_maid.ponder.altar.text_1": "手持御币右击这里来搭建祭坛",
-  "touhou_little_maid.ponder.altar.text_2": "注意点击的方向"
+  "touhou_little_maid.ponder.altar.text_2": "注意点击的方向",
+  "gui.touhou_little_maid.trinkets": "女仆饰品"
 }

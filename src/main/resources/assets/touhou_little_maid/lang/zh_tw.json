@@ -1048,5 +1048,6 @@
   "patchouli.touhou_little_maid.book.entries.overview.vanilla_change.pages.0.text": "我們把史萊姆模型修改成了油庫裡。",
   "patchouli.touhou_little_maid.book.entries.overview.vanilla_change.pages.1.text": "我們還修改了經驗球、附魔之瓶和不死圖騰的紋理。$(br2)這些都可以在設定檔中關閉。",
   "patchouli.touhou_little_maid.book.entries.overview.favorability.name": "好感度",
-  "patchouli.touhou_little_maid.book.entries.overview.favorability.pages.0.text": "好感度能夠增加女僕的生命值和攻擊力。$(br2)提升女僕好感度：$(li)女僕在空閒日程，玩耍電子琴、電腦、書架和五子棋。$(li)女僕睡覺。$(br2)減少女僕好感度：$(li)女僕死亡。"
+  "patchouli.touhou_little_maid.book.entries.overview.favorability.pages.0.text": "好感度能夠增加女僕的生命值和攻擊力。$(br2)提升女僕好感度：$(li)女僕在空閒日程，玩耍電子琴、電腦、書架和五子棋。$(li)女僕睡覺。$(br2)減少女僕好感度：$(li)女僕死亡。",
+  "gui.touhou_little_maid.trinkets": "女僕飾品"
 }
