@@ -59,6 +59,9 @@ public class SBackpackSlotRef extends CuriosSlotRef {
             return ItemStack.EMPTY;
         }
         ITrackedContentsItemHandler inv = BackpackWrapper.fromStack(backpackStack).getInventoryForUpgradeProcessing();
-        return InventoryHelper.extractFromInventory(filter, maxCount, inv, false);
+        // 上游约定 maxCount == -1 表示不限量；Core 的 extractFromInventory 把 maxCount 当上限值比较，
+        // 直接传 -1 会一次也取不出来，所以这里换成 Integer.MAX_VALUE
+        int limit = maxCount < 0 ? Integer.MAX_VALUE : maxCount;
+        return InventoryHelper.extractFromInventory(filter, limit, inv, false);
     }
 }

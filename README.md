@@ -93,6 +93,7 @@ touhoulittlemaid-fabric-1.0.0-26.3-<短哈希>.jar
 | Kaleidoscope（森罗物语·烹饪） | 3 | `kaleidoscope-cookery-refabricated:1.6.0.4-fabric+mc26.3` | 水稻作物与方块食物 |
 | Travelers' Backpack | 2 | `travelersbackpack` | 背包槽位接入 |
 | PatPat | 1 | `patpat:1.3.2+26.3+fabric` | 相机/好友交互 |
+| Sophisticated Backpacks（精妙背包） | 4 | `libs/sophisticatedbackpacks-3.24.1.6-fabric-26.3.jar` + `libs/sophisticatedcore-1.2.10.10-fabric-26.3.jar` | 背包当额外容器、潜行右击把女仆经验灌进 XP 泵；官方 26.3 只有 NeoForge，用社区 Fabric 续作 |
 | Ponder（Create Fly 内置） | 3 | `libs/create-fly-26.3-6.0.9-2.jar` | 祭坛思索场景（`com.zurrtum.create.client.ponder`，不是独立的 `net.createmod.ponder`） |
 
 **仍未适配**：
@@ -100,7 +101,6 @@ touhoulittlemaid-fabric-1.0.0-26.3-<短哈希>.jar
 | 模组 | 26.3 现状 | 处理 |
 | --- | --- | --- |
 | Aquaculture 2 | 只有 NeoForge 版，无 Fabric | 等 Fabric 版 |
-| Sophisticated Backpacks | 官方 26.3 只有 NeoForge；社区有 Unofficial Fabric Continuation（26.3，3.24.1.3） | 评估中，需先确认移植完整度 |
 | SlashBlade: Refabricated | 最高 26.1.2，无 26.3 | 等发版 |
 | Immersive Melodies | 有 26.3 Fabric 1.1.3，但为纯客户端模组、不能装服务器 | 不做服务端兼容 |
 | Simple Hats / Improved Mobs / Embeddium / Oculus / JMC | 无 26.3 Fabric 版，或本就是 Iris / Sodium 的 NeoForge 侧冗余 | 不做 |
