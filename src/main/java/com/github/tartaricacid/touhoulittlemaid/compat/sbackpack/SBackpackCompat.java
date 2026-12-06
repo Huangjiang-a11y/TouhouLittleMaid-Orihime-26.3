@@ -23,7 +23,8 @@ public final class SBackpackCompat {
 
     public static void init() {
         loaded = true;
-        InteractMaidEvent.CALLBACK.register(BackpackRightClickMaidEvent::onClickMaid);
+        // 放在 HIGH 阶段：先于女仆自己的背包/开界面处理器，避免被提前取消
+        InteractMaidEvent.CALLBACK.register(InteractMaidEvent.HIGH, BackpackRightClickMaidEvent::onClickMaid);
         ExtraContainerManager.register(new SBackpackProvider());
     }
 

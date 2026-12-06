@@ -9,9 +9,6 @@ import net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackItem;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.wrapper.BackpackWrapper;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.wrapper.IBackpackWrapper;
 import net.p3pp3rf1y.sophisticatedcore.init.ModFluids;
-import net.p3pp3rf1y.sophisticatedcore.upgrades.UpgradeHandler;
-import net.p3pp3rf1y.sophisticatedcore.upgrades.tank.TankUpgradeItem;
-import net.p3pp3rf1y.sophisticatedcore.upgrades.xppump.XpPumpUpgradeItem;
 import net.p3pp3rf1y.sophisticatedcore.util.XpHelper;
 
 /**
@@ -40,13 +37,14 @@ public final class BackpackRightClickMaidEvent {
             return;
         }
         IBackpackWrapper backpack = BackpackWrapper.fromStack(stack);
-        UpgradeHandler handler = backpack.getUpgradeHandler();
-        if (!handler.hasUpgrade(XpPumpUpgradeItem.TYPE) || !handler.hasUpgrade(TankUpgradeItem.TYPE)) {
-            return;
-        }
+        // 不再硬性检查升级项：只要背包确实有流体处理器（经验泵 + 储罐）就尝试注入。
+        // 之前 hasUpgrade(TankUpgradeItem.TYPE) 在某些储罐变体/升级组合下会误判，
+        // 直接导致经验泵右键完全没反应。
         // 客户端只做“这次交互由我吞掉”的镜像判断，不碰物品与经验
         if (player.level().isClientSide()) {
-            event.setCanceled(true);
+            if (backpack.getFluidHandler().isPresent()) {
+                event.setCanceled(true);
+            }
             return;
         }
         backpack.getFluidHandler().ifPresent(fluid -> {

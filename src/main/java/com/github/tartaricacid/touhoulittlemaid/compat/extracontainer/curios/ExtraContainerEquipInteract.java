@@ -45,9 +45,9 @@ public final class ExtraContainerEquipInteract {
         if (!slot.set(toEquip)) {
             return;
         }
-        if (!player.getAbilities().instabuild) {
-            stack.shrink(1);
-        }
+        // 创造模式也扣掉手持的这一格：否则“换背包”会变成复制——
+        // 新手上的背包不消失，旧背包又被 placeItemBackInInventory 还回来。
+        stack.shrink(1);
         if (!old.isEmpty()) {
             player.getInventory().placeItemBackInInventory(old, Prediction.SERVER_ONLY);
         }

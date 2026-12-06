@@ -686,7 +686,7 @@
   "config.touhou_little_maid.maid.maid_tamed_item": "Предмет приручения",
   "config.touhou_little_maid.maid.maid_tamed_item.tooltip": "Предмет, с помощью которого можно приручить горничную\nИспользуйте зарегистрированное имя предмета напрямую или напишите тег начиная с #",
   "config.touhou_little_maid.maid.enable_maid_curios": "Включить диковинки горничной",
-  "config.touhou_little_maid.maid.enable_maid_curios.tooltip": "При установке мода Curios, включить ли слоты диковинок горничной",
+  "config.touhou_little_maid.maid.enable_maid_curios.tooltip": "При установке мода Trinkets, включить ли слоты диковинок горничной",
   "config.touhou_little_maid.maid.maid_temptation_item": "Соблазняющий предмет горничной",
   "config.touhou_little_maid.maid.maid_temptation_item.tooltip": "Предмет, с помощью которого можно привлечь горничную\nИспользуйте зарегистрированное имя предмета напрямую или напишите тег начиная с #",
   "config.touhou_little_maid.maid.maid_work_range": "Рабочая зона горничной",
