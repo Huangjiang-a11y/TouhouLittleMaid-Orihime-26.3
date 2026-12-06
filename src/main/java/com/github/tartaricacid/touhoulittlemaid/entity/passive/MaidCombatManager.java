@@ -62,30 +62,32 @@ public class MaidCombatManager {
     }
 
     void aiStep() {
-        ItemStack offHandItem = maid.getOffhandItem();
-        boolean offhandCanBlock = offHandItem.has(DataComponents.BLOCKS_ATTACKS);
+        // 绝大多数女仆这一 tick 什么都没在使用，这里只读两个标志位就返回，
+        // 不做物品查询、不做组件比较。
+        boolean usingOffhand = maid.isUsingItem() && maid.getUsedItemHand() == InteractionHand.OFF_HAND;
 
         if (this.passiveUseShieldTick > 0) {
-            if (offhandCanBlock) {
+            ItemStack offHandItem = maid.getOffhandItem();
+            if (offHandItem.has(DataComponents.BLOCKS_ATTACKS)) {
                 this.passiveUseShieldTick--;
             } else {
                 // 盾牌被拿走/换掉：计时直接清零，不要留 1 这个哨兵值
                 this.passiveUseShieldTick = 0;
             }
             // 计时结束取消盾牌
-            if (this.passiveUseShieldTick == 1 && maid.isUsingItem() && maid.getUsedItemHand() == InteractionHand.OFF_HAND) {
+            if (this.passiveUseShieldTick == 1 && usingOffhand) {
                 maid.stopUsingItem();
             }
         }
 
-        // 兜底：正在用的副手物品已经不是手里那面盾（被玩家拿走、换成别的、或盾牌碎掉），
-        // 必须立刻 stopUsingItem，否则 useItem / 使用动画会一直卡在举盾状态，
-        // 女仆看上去“举着盾不放手”，攻击动画和后续动作都不对。
-        if (maid.isUsingItem() && maid.getUsedItemHand() == InteractionHand.OFF_HAND) {
+        // 只有真的在“举着副手物品”时才做一致性校验：盾牌被玩家拿走、换成别的、
+        // 或盾牌碎掉时立即 stopUsingItem，否则 useItem / 举盾动画会一直卡住。
+        // 校验本身的成本只落在正在举盾的女仆身上，普通女仆不受影响。
+        if (usingOffhand) {
+            ItemStack offHandItem = maid.getOffhandItem();
             ItemStack usingItem = maid.getUseItem();
-            boolean stale = usingItem.isEmpty() || !offhandCanBlock
-                    || !ItemStack.isSameItemSameComponents(usingItem, offHandItem);
-            if (stale) {
+            if (usingItem.isEmpty() || !offHandItem.has(DataComponents.BLOCKS_ATTACKS)
+                    || !ItemStack.isSameItemSameComponents(usingItem, offHandItem)) {
                 this.passiveUseShieldTick = 0;
                 maid.stopUsingItem();
             }
