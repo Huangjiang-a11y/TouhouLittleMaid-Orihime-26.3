@@ -55,14 +55,14 @@ public class MaidTrinketsContainer extends MaidMainContainer {
                 .thenComparing(inv -> inv.slotType().getId()));
 
         int displayIndex = 0;
-        for (TrinketInventory inventory : inventories) {
-            for (int i = 0; i < inventory.getContainerSize() && displayIndex < MAX_SLOTS; i++) {
-                if (!inventory.isVisible(i)) {
+        for (TrinketInventory trinketInventory : inventories) {
+            for (int i = 0; i < trinketInventory.getContainerSize() && displayIndex < MAX_SLOTS; i++) {
+                if (!trinketInventory.isVisible(i)) {
                     continue;
                 }
                 int x = SLOT_X + (displayIndex % SLOTS_PER_ROW) * 18;
                 int y = SLOT_Y + (displayIndex / SLOTS_PER_ROW) * 18;
-                this.addSlot(new TrinketSlot(maid, inventory, i, x, y));
+                this.addSlot(new TrinketSlot(maid, trinketInventory, i, x, y));
                 displayIndex++;
             }
         }
