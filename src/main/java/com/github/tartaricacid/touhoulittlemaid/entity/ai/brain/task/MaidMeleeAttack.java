@@ -1,6 +1,7 @@
 package com.github.tartaricacid.touhoulittlemaid.entity.ai.brain.task;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -10,11 +11,13 @@ import net.minecraft.world.entity.ai.behavior.EntityTracker;
 import net.minecraft.world.entity.ai.behavior.OneShot;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.component.PiercingWeapon;
 import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.phys.Vec3;
 
 public class MaidMeleeAttack {
     /**
@@ -38,6 +41,12 @@ public class MaidMeleeAttack {
             ) {
                 lookTarget.set(new EntityTracker(target, true));
                 ItemStack weapon = maid.getMainHandItem();
+                // 长矛有 2 格最小距离：贴脸时刺击打不中，继续往前走只会更打不到。
+                // 这里主动后撤到 3 格左右，等距离拉开再出手。
+                if (weapon.has(DataComponents.ATTACK_RANGE) && isTooCloseForSpear(maid, target)) {
+                    retreatFrom(maid, target);
+                    return true;
+                }
                 PiercingWeapon piercing = weapon.get(DataComponents.PIERCING_WEAPON);
                 if (piercing != null) {
                     // 26.3 的矛不是“打一下单体”：沿视线贯通、伤害/击退/下马都写在组件里，
@@ -65,6 +74,20 @@ public class MaidMeleeAttack {
                 return false;
             }
         }));
+    }
+
+    private static boolean isTooCloseForSpear(EntityMaid maid, LivingEntity target) {
+        return maid.distanceTo(target) < 2.0 || !maid.isWithinVanillaMeleeAttackRange(target);
+    }
+
+    private static void retreatFrom(EntityMaid maid, LivingEntity target) {
+        Vec3 away = maid.position().subtract(target.position());
+        if (away.lengthSqr() < 1.0E-4) {
+            away = new Vec3(1, 0, 0);
+        }
+        Vec3 destination = maid.position().add(away.normalize().scale(3.0));
+        maid.getBrain().setMemory(MemoryModuleType.WALK_TARGET,
+                new WalkTarget(BlockPos.containing(destination), 0.8F, 1));
     }
 
     private static boolean isHoldingUsableProjectileWeapon(EntityMaid maid) {

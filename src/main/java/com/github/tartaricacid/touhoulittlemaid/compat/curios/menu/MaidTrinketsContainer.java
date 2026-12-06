@@ -7,9 +7,11 @@ import eu.pb4.trinkets.api.TrinketAttachment;
 import eu.pb4.trinkets.api.TrinketInventory;
 import eu.pb4.trinkets.api.TrinketSlotAccess;
 import eu.pb4.trinkets.api.TrinketsApi;
+import eu.pb4.trinkets.api.event.TrinketEquipmentChangedCallback;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
@@ -129,6 +131,27 @@ public class MaidTrinketsContainer extends MaidMainContainer {
         @Override
         public int getMaxStackSize() {
             return inventory.getMaxStackSize();
+        }
+
+        @Override
+        public Identifier getNoItemIcon() {
+            // 空槽时画 Trinkets 的槽位图标（戒指/项链/背包…），不然只有底板没有图案
+            return inventory.slotType().icon();
+        }
+
+        @Override
+        public void set(ItemStack stack) {
+            ItemStack old = this.getItem();
+            super.set(stack);
+            // TrinketInventory#setItem 本身不触发装备变化事件；精妙背包/旅行者背包
+            // 的容器缓存靠这个事件更新，所以这里手动补一次（只服务端做）。
+            if (!maid.level().isClientSide() && !ItemStack.matches(old, stack)) {
+                TrinketSlotAccess access = inventory.getSlotAccess(index);
+                if (access != null) {
+                    TrinketEquipmentChangedCallback.EVENT.invoker()
+                            .onEquipmentChanged(old, stack, access, maid);
+                }
+            }
         }
     }
 }
