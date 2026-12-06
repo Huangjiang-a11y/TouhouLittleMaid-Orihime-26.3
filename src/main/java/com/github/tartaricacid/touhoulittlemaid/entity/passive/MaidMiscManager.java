@@ -139,7 +139,11 @@ public class MaidMiscManager {
 
     void tick() {
         this.randomRestoreHealth();
-        this.onMaidSleep();
+        // 睡觉时把实体挪回床中心、同步 silent 标志属于状态校正，每 tick 做没必要，
+        // 按 0.1 秒（2 tick）一次；睡觉的女仆多的时候这一项能省一半 setPos。
+        if ((maid.tickCount & 1) == 0) {
+            this.onMaidSleep();
+        }
     }
 
     private void randomRestoreHealth() {

@@ -83,7 +83,9 @@ public class MaidCombatManager {
         // 只有真的在“举着副手物品”时才做一致性校验：盾牌被玩家拿走、换成别的、
         // 或盾牌碎掉时立即 stopUsingItem，否则 useItem / 举盾动画会一直卡住。
         // 校验本身的成本只落在正在举盾的女仆身上，普通女仆不受影响。
-        if (usingOffhand) {
+        // 状态校正类的检查不需要每 tick 都做，0.1 秒（2 tick）一次足够，
+        // 盾被拿走最多晚 1 tick 退出举盾，肉眼看不出来。
+        if (usingOffhand && (maid.tickCount & 1) == 0) {
             ItemStack offHandItem = maid.getOffhandItem();
             ItemStack usingItem = maid.getUseItem();
             if (usingItem.isEmpty() || !offHandItem.has(DataComponents.BLOCKS_ATTACKS)
