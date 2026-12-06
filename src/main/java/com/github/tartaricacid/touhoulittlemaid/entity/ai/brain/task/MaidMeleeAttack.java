@@ -54,6 +54,9 @@ public class MaidMeleeAttack {
                     // 26.3 的矛不是“打一下单体”：沿视线贯通、伤害/击退/下马都写在组件里，
                     // 原版玩家的左键走的就是 PiercingWeapon#attack，它会自己 swing。
                     piercing.attack(maid, EquipmentSlot.MAINHAND);
+                    // 玩家攻击后的耐久消耗在 Player 的攻击流程里；生物走 stabAttack
+                    // 不带这一步，长矛会一直不掉耐久。一次挥击只扣 1 点，贯通多目标也不重复扣。
+                    weapon.hurtAndBreak(1, maid, EquipmentSlot.MAINHAND);
                 } else {
                     maid.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
                     maid.doHurtTarget(level, target);
