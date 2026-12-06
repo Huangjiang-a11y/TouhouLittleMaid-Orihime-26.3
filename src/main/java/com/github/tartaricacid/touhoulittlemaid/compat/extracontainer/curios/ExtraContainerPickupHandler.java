@@ -77,7 +77,8 @@ public class ExtraContainerPickupHandler {
         maid.take(itemEntity, pickedCount);
         maid.tryPlayMaidPickupSound();
 
-        ItemStack pickedStack = new ItemStack(itemEntity.getItem().getItem(), pickedCount);
+        // 用原堆复制，别用 new ItemStack(item, count)，否则附魔/自定义数据全丢
+        ItemStack pickedStack = itemEntity.getItem().copyWithCount(pickedCount);
         MaidPickupEvent.ITEM_RESULT_POST.invoker().onItemResultPost(new MaidPickupEvent.ItemResultPost(maid, pickedStack));
 
         if (remaining.isEmpty()) {

@@ -262,6 +262,7 @@ public class MaidItemManager {
             }
             // 获取数量，为后面方面用
             int count = itemstack.getCount();
+            ItemStack original = itemstack.copy();
             var inv = getAvailableInv(false);
             itemstack = ItemsUtil.insertItemStacked(inv, itemstack, simulate, null);
             if (count == itemstack.getCount()) {
@@ -271,7 +272,7 @@ public class MaidItemManager {
                 // 这是向客户端同步数据用的，如果加了这个方法，会有短暂的拾取动画和音效
                 maid.take(entityItem, count - itemstack.getCount());
                 maid.tryPlayMaidPickupSound();
-                ItemStack copy = new ItemStack(itemstack.getItem(), count - itemstack.getCount());
+                ItemStack copy = original.copyWithCount(count - itemstack.getCount());
                 // 如果遍历塞完后发现为空了
                 if (itemstack.isEmpty()) {
                     // 清除这个实体

@@ -30,11 +30,15 @@ public class MaidInventoryRef implements ContainerRef {
         try (Transaction tx = Transaction.openOuter()) {
             ItemVariant resource = ItemVariant.of(itemstack);
             var inv = maid.getAvailableInv(false);
-            int count = inv.insert(resource, itemstack.count(), tx);
+            int inserted = (int) inv.insert(resource, itemstack.count(), tx);
             if (!simulate) {
                 tx.commit();
             }
-            return resource.toStack(count);
+            // ContainerRef 的约定是返回“没塞进去的剩余”，不是已插入量；
+            // 返回已插入量会让 ExtraContainerPickupHandler 以为物品还在手上，
+            // 接着往下一个容器里再塞一遍（女仆物品栏 + 背包同时存在时就是复制）
+            int leftover = itemstack.count() - inserted;
+            return leftover <= 0 ? ItemStack.EMPTY : itemstack.copyWithCount(leftover);
         }
     }
 
