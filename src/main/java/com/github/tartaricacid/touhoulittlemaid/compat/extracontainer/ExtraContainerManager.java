@@ -1,10 +1,12 @@
 package com.github.tartaricacid.touhoulittlemaid.compat.extracontainer;
 
 import cn.sh1rocu.touhoulittlemaid.TouhouLittleMaidFabric;
+import com.github.tartaricacid.touhoulittlemaid.api.event.InteractMaidEvent;
 import com.github.tartaricacid.touhoulittlemaid.api.event.MaidPickupEvent;
 import com.github.tartaricacid.touhoulittlemaid.api.event.MaidRequestItemEvent;
 import com.github.tartaricacid.touhoulittlemaid.compat.curios.CuriosCompat;
 import com.github.tartaricacid.touhoulittlemaid.compat.extracontainer.curios.ExtraContainerEquipHandler;
+import com.github.tartaricacid.touhoulittlemaid.compat.extracontainer.curios.ExtraContainerEquipInteract;
 import com.github.tartaricacid.touhoulittlemaid.compat.extracontainer.curios.ExtraContainerPickupHandler;
 import com.github.tartaricacid.touhoulittlemaid.compat.extracontainer.curios.ExtraContainerRequestHandler;
 import com.google.common.collect.Lists;
@@ -28,6 +30,7 @@ public class ExtraContainerManager {
             TrinketEquipmentChangedCallback.EVENT.register(ExtraContainerEquipHandler::onCurioChange);
             MaidPickupEvent.ITEM_RESULT_PRE.register(TouhouLittleMaidFabric.HIGH, ExtraContainerPickupHandler::onMaidPickupPre);
             MaidRequestItemEvent.EVENT.register(ExtraContainerRequestHandler::onMaidRequestItem);
+            InteractMaidEvent.CALLBACK.register(ExtraContainerEquipInteract::onInteractMaid);
             CURIOS_HANDLERS_REGISTERED = true;
         }
     }

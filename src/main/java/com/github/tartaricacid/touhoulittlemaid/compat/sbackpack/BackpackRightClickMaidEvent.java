@@ -44,15 +44,22 @@ public final class BackpackRightClickMaidEvent {
         if (!handler.hasUpgrade(XpPumpUpgradeItem.TYPE) || !handler.hasUpgrade(TankUpgradeItem.TYPE)) {
             return;
         }
+        // 客户端只做“这次交互由我吞掉”的镜像判断，不碰物品与经验
+        if (player.level().isClientSide()) {
+            event.setCanceled(true);
+            return;
+        }
         backpack.getFluidHandler().ifPresent(fluid -> {
             long count = XpHelper.experienceToLiquid(maidXp);
             try (Transaction tx = Transaction.openOuter()) {
                 long filled = fluid.insert(ModFluids.EXPERIENCE_TAG, count, ModFluids.XP_STILL.get(), tx, false);
                 if (filled > 0) {
-                    maid.setExperience(maidXp - (int) XpHelper.liquidToExperience(filled));
+                    maid.setExperience(maidXp - Math.round(XpHelper.liquidToExperience(filled)));
                     event.setCanceled(true);
                     tx.commit();
                 }
+                // 罐满时也把这次右击吞掉，跟上游一致，避免退化成打开女仆界面
+                event.setCanceled(true);
             }
         });
     }
