@@ -298,22 +298,31 @@ public class EntityMaidRenderState extends HumanoidRenderState {
     private static void extractModelState(EntityMaid maid, EntityMaidRenderState state) {
         state.modelId = maid.getModelId();
 
+        MaidModels.ModelBundle fallback = MAID_MODELS.getBundle(DEFAULT_MODEL_ID);
+
         // 直接特殊模型解析（替代 RenderMaidEvent 事件流）
         if (!SpecialMaidModelResolver.resolveSpecialModel(state, MAID_MODELS)) {
-            MAID_MODELS.getModel(state.modelId).ifPresent(model -> state.bedrockModel = model);
-            MAID_MODELS.getInfo(state.modelId).ifPresent(info -> state.modelInfo = info);
-            MAID_MODELS.getAnimation(state.modelId).ifPresent(animations -> state.animations = animations);
+            MaidModels.ModelBundle bundle = MAID_MODELS.getBundle(state.modelId);
+            if (bundle != null) {
+                state.bedrockModel = bundle.model();
+                state.modelInfo = bundle.info();
+                if (!bundle.animations().isEmpty()) {
+                    state.animations = bundle.animations();
+                }
+            }
         }
 
         // 默认模型兜底
-        if (state.bedrockModel == null) {
-            MAID_MODELS.getModel(DEFAULT_MODEL_ID).ifPresent(model -> state.bedrockModel = model);
-        }
-        if (state.modelInfo == null) {
-            MAID_MODELS.getInfo(DEFAULT_MODEL_ID).ifPresent(info -> state.modelInfo = info);
-        }
-        if (state.animations.isEmpty()) {
-            MAID_MODELS.getAnimation(DEFAULT_MODEL_ID).ifPresent(animations -> state.animations = animations);
+        if (fallback != null) {
+            if (state.bedrockModel == null) {
+                state.bedrockModel = fallback.model();
+            }
+            if (state.modelInfo == null) {
+                state.modelInfo = fallback.info();
+            }
+            if (state.animations.isEmpty() && !fallback.animations().isEmpty()) {
+                state.animations = fallback.animations();
+            }
         }
 
         // 模型解析出来是空的（例如模型包用了读不出来的格式：老版 1.10.0 的 geometry.model、
@@ -326,9 +335,13 @@ public class EntityMaidRenderState extends HumanoidRenderState {
                                 + "Check the model pack: unsupported format_version or missing model/texture file.",
                         state.modelId, DEFAULT_MODEL_ID);
             }
-            MAID_MODELS.getModel(DEFAULT_MODEL_ID).ifPresent(model -> state.bedrockModel = model);
-            MAID_MODELS.getInfo(DEFAULT_MODEL_ID).ifPresent(info -> state.modelInfo = info);
-            MAID_MODELS.getAnimation(DEFAULT_MODEL_ID).ifPresent(animations -> state.animations = animations);
+            if (fallback != null) {
+                state.bedrockModel = fallback.model();
+                state.modelInfo = fallback.info();
+                if (!fallback.animations().isEmpty()) {
+                    state.animations = fallback.animations();
+                }
+            }
         }
     }
 
