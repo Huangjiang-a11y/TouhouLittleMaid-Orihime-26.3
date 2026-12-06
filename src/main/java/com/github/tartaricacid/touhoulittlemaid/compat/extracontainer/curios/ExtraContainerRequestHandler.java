@@ -61,9 +61,13 @@ public class ExtraContainerRequestHandler {
         var inv = maid.getAvailableInv(false);
         try (Transaction tx = Transaction.openOuter()) {
             ItemVariant resource = ItemVariant.of(stack);
-            int count = inv.insert(resource, stack.getCount(), tx);
+            int inserted = (int) inv.insert(resource, stack.getCount(), tx);
             tx.commit();
-            return resource.toStack(count);
+            // 与 ContainerRef 的约定一致：返回剩余而不是已插入量。
+            // 否则调用方会把“全塞进去了”当成“一点没塞进去”，
+            // 先去腾背包、再插入一次，直接从背包里要来的物品就复制了一份
+            int leftover = stack.getCount() - inserted;
+            return leftover <= 0 ? ItemStack.EMPTY : stack.copyWithCount(leftover);
         }
     }
 
