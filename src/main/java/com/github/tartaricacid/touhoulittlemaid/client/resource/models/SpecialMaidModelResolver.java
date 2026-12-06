@@ -11,6 +11,8 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class SpecialMaidModelResolver {
     public static final String EASTER_EGG_MODEL = "touhou_little_maid:easter_egg_model";
@@ -18,6 +20,12 @@ public final class SpecialMaidModelResolver {
      * ECMAScript 6 箭头函数表达式风格的前缀，不错吧
      */
     private static final String PLAYER_NAME_PREFIX = "=>";
+    /**
+     * 命名彩蛋要把自定义名字算 SHA-1，而这段解析每帧、每只女仆都会跑一遍。
+     * 名字几乎不变，按名字缓存即可；上限 512 防止有人刷名字把表撑大。
+     */
+    private static final Map<String, String> SHA1_CACHE = new ConcurrentHashMap<>();
+    private static final int SHA1_CACHE_LIMIT = 512;
 
     public static boolean resolveSpecialModel(EntityMaidRenderState state, MaidModels models) {
         if (resolveEasterEggPlaceholder(state)) {
@@ -75,7 +83,7 @@ public final class SpecialMaidModelResolver {
 
     private static boolean resolveEasterEggModel(EntityMaidRenderState state, MaidModels models, String name) {
         // 加密彩蛋
-        String sha1Hex = DigestUtils.sha1Hex(name);
+        String sha1Hex = sha1Hex(name);
         var encrypted = models.getEasterEggEncryptTagModelId(sha1Hex);
         if (encrypted.isPresent()) {
             applyModel(state, models, encrypted.get());
@@ -90,6 +98,19 @@ public final class SpecialMaidModelResolver {
         }
 
         return false;
+    }
+
+    private static String sha1Hex(String name) {
+        String cached = SHA1_CACHE.get(name);
+        if (cached != null) {
+            return cached;
+        }
+        String hex = DigestUtils.sha1Hex(name);
+        if (SHA1_CACHE.size() < SHA1_CACHE_LIMIT) {
+            String previous = SHA1_CACHE.putIfAbsent(name, hex);
+            return previous != null ? previous : hex;
+        }
+        return hex;
     }
 
     private static void applyModel(EntityMaidRenderState state, MaidModels models, String modelId) {
