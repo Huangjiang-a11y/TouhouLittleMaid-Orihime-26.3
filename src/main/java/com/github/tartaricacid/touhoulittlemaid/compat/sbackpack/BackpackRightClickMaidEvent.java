@@ -57,15 +57,15 @@ public final class BackpackRightClickMaidEvent {
                     // 看起来就是经验被分到两个地方。这里改成全有或全无：装不下就不动，
                     // 攒够空间再来一次。
                     long canStore = Math.round(XpHelper.liquidToExperience(filled));
-                    player.displayClientMessage(Component.translatable(
-                            "message.touhou_little_maid.xp_pump.not_enough_space", canStore), true);
+                    player.sendSystemMessage(Component.translatable(
+                            "message.touhou_little_maid.xp_pump.not_enough_space", canStore));
                     event.setCanceled(true);
                     return;
                 }
                 maid.setExperience(0);
                 tx.commit();
-                player.displayClientMessage(Component.translatable(
-                        "message.touhou_little_maid.xp_pump.extracted", maidXp), true);
+                player.sendSystemMessage(Component.translatable(
+                        "message.touhou_little_maid.xp_pump.extracted", maidXp));
                 // 罐满/成功都把这次右击吞掉，避免退化成打开女仆界面
                 event.setCanceled(true);
             }
