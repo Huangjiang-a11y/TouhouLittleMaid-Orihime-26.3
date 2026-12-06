@@ -296,6 +296,23 @@ public class EntityMaid extends MaidManagerHost implements IEntity, CrossbowAtta
         return super.isWithinMeleeAttackRange(target);
     }
 
+    /**
+     * 矛的贯通刺击走的是 {@code LivingEntity#stabAttack}，不经过 {@link #doHurtTarget}，
+     * 于是 MaidHurtTarget 事件与饰品 onMeleeAttack 这两条钩子原本对矛完全不生效。
+     * 这里把同一条命中前钩子接上：事件取消就不产生这一下伤害（PiercingWeapon 会把 false
+     * 当作没打中，也不会播命中音效），饰品则照常收到通知——贯通一列目标时每个目标各触发一次。
+     */
+    @Override
+    public boolean stabAttack(EquipmentSlot slot, Entity target, float baseDamage, boolean dealsDamage,
+                              boolean dealsKnockback, boolean dismounts) {
+        if (!combatManager.firePreHurtTargetHooks(target)) {
+            return false;
+        }
+        boolean result = super.stabAttack(slot, target, baseDamage, dealsDamage, dealsKnockback, dismounts);
+        combatManager.firePostHurtTargetHooks(target, result);
+        return result;
+    }
+
     @Override
     public boolean doHurtTarget(ServerLevel level, Entity target) {
         return combatManager.doHurtTarget(level, target, super::doHurtTarget);

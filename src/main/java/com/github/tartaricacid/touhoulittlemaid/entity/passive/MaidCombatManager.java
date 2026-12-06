@@ -89,18 +89,33 @@ public class MaidCombatManager {
         return maid.distanceTo(target) < attackDistance;
     }
 
-    boolean doHurtTarget(ServerLevel level, Entity target, BiPredicate<ServerLevel, Entity> superHurtTarget) {
+    /**
+     * 命中前的两条钩子：{@link MaidHurtTarget.Pre}（可取消）与饰品的 {@code onMeleeAttack}。
+     * 近战的 doHurtTarget 和矛的 stabAttack 都从这里走，避免两条路径行为不一致。
+     *
+     * @return false 表示这次命中被事件取消
+     */
+    boolean firePreHurtTargetHooks(Entity target) {
         MaidHurtTarget.Pre event = new MaidHurtTarget.Pre(maid, target);
         MaidHurtTarget.PRE.invoker().onPre(event);
         if (event.isCanceled()) {
-            return true;
+            return false;
         }
-
-        // 调用饰品的攻击
         maid.getMaidBauble().fireEvent((b, s) -> {
             b.onMeleeAttack(maid, s, target);
             return false;
         });
+        return true;
+    }
+
+    void firePostHurtTargetHooks(Entity target, boolean hurt) {
+        MaidHurtTarget.POST.invoker().onPost(new MaidHurtTarget.Post(maid, target, hurt));
+    }
+
+    boolean doHurtTarget(ServerLevel level, Entity target, BiPredicate<ServerLevel, Entity> superHurtTarget) {
+        if (!firePreHurtTargetHooks(target)) {
+            return true;
+        }
 
         boolean result = superHurtTarget.test(level, target);
         if (result) {
@@ -115,8 +130,7 @@ public class MaidCombatManager {
             }
         }
 
-        MaidHurtTarget.Post postEvent = new MaidHurtTarget.Post(maid, target, result);
-        MaidHurtTarget.POST.invoker().onPost(postEvent);
+        firePostHurtTargetHooks(target, result);
 
         // 部分 task 有额外伤害
         if (maid.getTask() instanceof IAttackTask attackTask && attackTask.hasExtraAttack(maid, target)) {
