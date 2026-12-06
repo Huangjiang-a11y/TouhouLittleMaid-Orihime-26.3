@@ -612,7 +612,7 @@
   "config.touhou_little_maid.maid.global_maid_show_chat_bubble.tooltip": "這是一個全域設置，作用於所有的女僕：是否顯示聊天氣泡",
   "config.touhou_little_maid.maid.maid_tamed_item": "馴服女僕的物品",
   "config.touhou_little_maid.maid.maid_tamed_item.tooltip": "這個物品可以右鍵女僕進行馴服",
-  "config.touhou_little_maid.maid.enable_maid_curios": "啟動女僕好奇",
+  "config.touhou_little_maid.maid.enable_maid_curios": "啟用女僕 Trinkets 飾品欄",
   "config.touhou_little_maid.maid.maid_temptation_item": "吸引女僕的物品",
   "config.touhou_little_maid.maid.maid_temptation_item.tooltip": "這個物品能夠吸引女僕",
   "config.touhou_little_maid.maid.maid_work_range": "女僕工作範圍",
