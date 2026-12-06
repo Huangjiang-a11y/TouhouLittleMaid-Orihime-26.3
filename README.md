@@ -80,25 +80,33 @@ touhoulittlemaid-fabric-1.0.0-26.3-<短哈希>.jar
 | Jade | `26.3.5+fabric` | 可选兼容，未安装自动降级 |
 | Patchouli | `26.1-94-beta` ⚠️ | 上游未发布 26.2/26.3 版本，本分支仅以 `compileOnly` 占位，运行时由 `isModLoaded` 自动降级（手册入口不显示，不会崩溃） |
 
-## 第三方兼容：先剥离，后续重新加回
+## 第三方兼容：现状
 
-**当前状态：JEI 与 Jade 已回搬**（entrypoint 已注册）。其余仍剥离，相对上游 `26.2` 共 **14 个包 / 31 个文件**：
+**已回搬**（全部带 `isModLoaded` 守卫，未安装时对应入口不显示、功能自动降级）：
 
-| 兼容 | 文件数 |
-| --- | --- |
-| Aquaculture | 6 |
-| Sophisticated Backpacks | 4 |
-| TACZ / 卓越前线（gun） | 3 |
-| Kaleidoscope | 3 |
-| SlashBlade | 3 |
-| Farmer's Delight | 2 |
-| Immersive Melodies | 2 |
-| Travelers' Backpack | 2 |
-| Embeddium / Oculus / JMC / PatPat / Ponder / Simple Hats | 各 1 |
+| 兼容 | 文件数 | 依赖版本 / 来源 | 说明 |
+| --- | --- | --- | --- |
+| JEI | 5 | `31.9.0.57` | 祭坛配方分类与查询 |
+| Jade | 6 | `26.3.5+fabric` | 女仆与方块的信息提示 |
+| TACZ / 卓越前线（gun） | 13 | `libs/tacz-refabricated-26.3-1.2.0.jar` | 持枪任务、弹药来源、枪械状态守卫（`MaidGunJoinEvent`） |
+| Farmer's Delight | 2 | `farmers-delight-refabricated:26.3-3.6.28` | 方块食物识别（吃饱饱/野餐） |
+| Kaleidoscope（森罗物语·烹饪） | 3 | `kaleidoscope-cookery-refabricated:1.6.0.4-fabric+mc26.3` | 水稻作物与方块食物 |
+| Travelers' Backpack | 2 | `travelersbackpack` | 背包槽位接入 |
+| PatPat | 1 | `patpat:1.3.2+26.3+fabric` | 相机/好友交互 |
+| Ponder（Create Fly 内置） | 3 | `libs/create-fly-26.3-6.0.9-2.jar` | 祭坛思索场景（`com.zurrtum.create.client.ponder`，不是独立的 `net.createmod.ponder`） |
 
-另移除 Improved Mobs 的 mixin、TACZ 工具类，以及随上游一起清掉的 YSM 动画链。
+**仍未适配**：
 
-> 其中多数在 26.3 上并无可用版本（Aquaculture、Simple Hats、Improved Mobs 等），剥离后无实际功能损失；Oculus / Embeddium 是 Iris / Sodium 的 NeoForge 侧分支，Fabric 端本就冗余；其余为体积与维护成本考虑。
+| 模组 | 26.3 现状 | 处理 |
+| --- | --- | --- |
+| Aquaculture 2 | 只有 NeoForge 版，无 Fabric | 等 Fabric 版 |
+| Sophisticated Backpacks | 官方 26.3 只有 NeoForge；社区有 Unofficial Fabric Continuation（26.3，3.24.1.3） | 评估中，需先确认移植完整度 |
+| SlashBlade: Refabricated | 最高 26.1.2，无 26.3 | 等发版 |
+| Immersive Melodies | 有 26.3 Fabric 1.1.3，但为纯客户端模组、不能装服务器 | 不做服务端兼容 |
+| Simple Hats / Improved Mobs / Embeddium / Oculus / JMC | 无 26.3 Fabric 版，或本就是 Iris / Sodium 的 NeoForge 侧冗余 | 不做 |
+| YSM 动画链 | 随上游一起移除 | 不做 |
+
+> 剥离的初衷是「体积与维护成本」；回搬的判据是「26.3 有可用 Fabric 版本、且上游 compat 逻辑仍适用」。Improved Mobs 的 mixin 与 YSM 动画链保持移除状态。
 
 ## 许可
 
