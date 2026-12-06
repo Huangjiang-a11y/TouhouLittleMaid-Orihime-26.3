@@ -265,7 +265,6 @@ public class LLMCallback implements ResponseCallback<ResponseChat> {
     /**
      * 函数调用时，会调用此方法
      */
-    @Override
     public final void onFunctionCall(Message choice, LLMClient client) {
         this.serverExecutor().execute(() -> this.handleFunctionCall(choice, client));
     }
