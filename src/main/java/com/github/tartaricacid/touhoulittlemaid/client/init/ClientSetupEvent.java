@@ -23,6 +23,7 @@ public class ClientSetupEvent {
 
         // 客户端兼容
         SodiumCompat.init();
+        IrisCompat.init();
         PatPatCompat.init();
         PonderCompat.register();
     }
