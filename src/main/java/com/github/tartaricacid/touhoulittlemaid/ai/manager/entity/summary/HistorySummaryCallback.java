@@ -31,14 +31,14 @@ public class HistorySummaryCallback extends LLMCallback {
     }
 
     @Override
-    public void onFailure(@Nullable HttpRequest request, Throwable throwable, int errorCode) {
+    protected void handleFailure(@Nullable HttpRequest request, Throwable throwable, int errorCode) {
         this.chatManager.getHistorySummaryManager().stopHistorySummary();
         TouhouLittleMaid.LOGGER.error("Failed to compact maid AI history summary, error code is {}, cause is {}", errorCode, throwable.getMessage());
         this.runAfterSummary();
     }
 
     @Override
-    public void onSuccess(ResponseChat response) {
+    protected void handleSuccess(ResponseChat response) {
         String summary = response.getChatText();
         if (StringUtils.isBlank(summary)) {
             this.summaryManager.stopHistorySummary();

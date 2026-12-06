@@ -146,8 +146,16 @@ public class LLMCallback implements ResponseCallback<ResponseChat> {
         server.submit(runnable);
     }
 
+    /**
+     * LLM 客户端的回调都发生在 HTTP 线程上。这里统一投递回服务端主线程，
+     * 子类改 {@link #handleFailure}，不要再直接覆写本方法。
+     */
     @Override
-    public void onFailure(HttpRequest request, Throwable throwable, int errorCode) {
+    public final void onFailure(HttpRequest request, Throwable throwable, int errorCode) {
+        this.serverExecutor().execute(() -> this.handleFailure(request, throwable, errorCode));
+    }
+
+    protected void handleFailure(HttpRequest request, Throwable throwable, int errorCode) {
         if (maid.level instanceof ServerLevel serverLevel) {
             MinecraftServer server = serverLevel.getServer();
             server.submit(() -> {
@@ -174,13 +182,17 @@ public class LLMCallback implements ResponseCallback<ResponseChat> {
      * @param responseChat 响应数据
      */
     @Override
-    public void onSuccess(ResponseChat responseChat) {
+    public final void onSuccess(ResponseChat responseChat) {
+        this.serverExecutor().execute(() -> this.handleSuccess(responseChat));
+    }
+
+    protected void handleSuccess(ResponseChat responseChat) {
         String chatText = responseChat.getChatText();
         String ttsText = responseChat.getTtsText();
 
         if (chatText.isBlank() || ttsText.isBlank()) {
             String message = "Error in Response Chat: %s".formatted(responseChat);
-            this.onFailure(null, new Throwable(message), ErrorCode.CHAT_TEXT_IS_EMPTY);
+            this.handleFailure(null, new Throwable(message), ErrorCode.CHAT_TEXT_IS_EMPTY);
             return;
         }
 
@@ -253,7 +265,12 @@ public class LLMCallback implements ResponseCallback<ResponseChat> {
     /**
      * 函数调用时，会调用此方法
      */
-    public void onFunctionCall(Message choice, LLMClient client) {
+    @Override
+    public final void onFunctionCall(Message choice, LLMClient client) {
+        this.serverExecutor().execute(() -> this.handleFunctionCall(choice, client));
+    }
+
+    protected void handleFunctionCall(Message choice, LLMClient client) {
         // 缓存 Function Call 的调用记录
         chatManager.addAssistantHistory(StringUtils.EMPTY, choice.getToolCalls());
         messages.add(LLMMessage.assistantChat(maid, choice.getContent(), choice.getToolCalls()));

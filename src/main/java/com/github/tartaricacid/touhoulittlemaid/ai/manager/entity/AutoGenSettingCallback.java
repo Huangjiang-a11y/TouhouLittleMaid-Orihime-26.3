@@ -32,7 +32,7 @@ public class AutoGenSettingCallback extends LLMCallback {
     }
 
     @Override
-    public void onSuccess(ResponseChat responseChat) {
+    protected void handleSuccess(ResponseChat responseChat) {
         String result = responseChat.getChatText();
         if (StringUtils.isBlank(result)) {
             onFailure(null, new Throwable("Error in Response Chat: %s".formatted(responseChat)), ErrorCode.CHAT_TEXT_IS_EMPTY);
@@ -47,21 +47,15 @@ public class AutoGenSettingCallback extends LLMCallback {
         }
 
         LivingEntity owner = maid.getOwner();
-        if (maid.level instanceof ServerLevel serverLevel) {
-            MinecraftServer server = serverLevel.getServer();
-            // 这个回调跑在 HTTP 线程上：发消息、动实体都得回到服务端主线程做
-            server.submit(() -> {
-                if (owner instanceof ServerPlayer player) {
-                    player.sendSystemMessage(Component.translatable("ai.touhou_little_maid.chat.llm.auto_gen_setting").withStyle(ChatFormatting.GRAY));
-                }
-                maid.getChatBubbleManager().removeChatBubble(waitingChatBubbleId);
-                maid.getChatBubbleManager().addTextChatBubble("ai.touhou_little_maid.chat.llm.auto_gen_setting");
-            });
+        if (owner instanceof ServerPlayer player) {
+            player.sendSystemMessage(Component.translatable("ai.touhou_little_maid.chat.llm.auto_gen_setting").withStyle(ChatFormatting.GRAY));
         }
+        maid.getChatBubbleManager().removeChatBubble(waitingChatBubbleId);
+        maid.getChatBubbleManager().addTextChatBubble("ai.touhou_little_maid.chat.llm.auto_gen_setting");
     }
 
     @Override
-    public void onFunctionCall(Message choice, LLMClient client) {
+    protected void handleFunctionCall(Message choice, LLMClient client) {
         // 生成人设不处理函数调用，直接忽略（理论上也不会触发此回调）
     }
 }

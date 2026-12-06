@@ -47,19 +47,19 @@ public class GroundedAnswerCallback extends LLMCallback {
     }
 
     @Override
-    public void onFunctionCall(Message choice, LLMClient client) {
+    protected void handleFunctionCall(Message choice, LLMClient client) {
         // 知识库回答时不处理函数调用，直接忽略（理论上也不会触发此回调）
     }
 
     @Override
-    public void onFailure(@Nullable HttpRequest request, Throwable throwable, int errorCode) {
+    protected void handleFailure(@Nullable HttpRequest request, Throwable throwable, int errorCode) {
         String message = "Grounded answer request failed, error code %s: %s".formatted(errorCode, throwable.getMessage());
         this.resultFuture.completeExceptionally(new IllegalStateException(message, throwable));
         TouhouLittleMaid.LOGGER.error(message);
     }
 
     @Override
-    public void onSuccess(ResponseChat responseChat) {
+    protected void handleSuccess(ResponseChat responseChat) {
         String text = responseChat.getChatText();
         if (StringUtils.isBlank(text)) {
             resultFuture.completeExceptionally(new IllegalStateException("Grounded answer response is blank"));
