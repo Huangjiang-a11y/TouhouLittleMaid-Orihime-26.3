@@ -1018,4 +1018,6 @@
   "touhou_little_maid.ponder.altar.text_1": "手持御币右击这里来搭建祭坛",
   "touhou_little_maid.ponder.altar.text_2": "注意点击的方向",
   "gui.touhou_little_maid.trinkets": "女仆饰品"
+  "message.touhou_little_maid.xp_pump.extracted": "已把 %d 点经验存入背包",
+  "message.touhou_little_maid.xp_pump.not_enough_space": "经验泵储罐空间不足（当前最多还能存 %d 点），本次未抽取"
 }
