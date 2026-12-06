@@ -16,6 +16,7 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Function;
@@ -26,6 +27,12 @@ import java.util.function.Function;
  * 主要用于远程射击，近战的还是请走 SetWalkTargetFromAttackTargetIfTargetOutOfReach
  */
 public class MaidRangedWalkToTarget {
+    /**
+     * 远程武器没有长矛那种硬性最小距离，但贴脸时弹道/走位都会很难受；
+     * 目标进到这个距离以内就主动后撤，别让它把女仆逼成近战。
+     */
+    private static final double MIN_RANGED_DISTANCE = 4.0;
+
     public static BehaviorControl<EntityMaid> create(float speedModifier) {
         return create(entity -> speedModifier);
     }
@@ -49,7 +56,16 @@ public class MaidRangedWalkToTarget {
                                                  MemoryAccessor<OptionalBox.Mu, NearestVisibleLivingEntities> livingEntitiesMemory) {
         return (level, maid, gameTime) -> {
             LivingEntity target = maidInstance.get(entityMemory);
-            if (maid.canSee(target) && shouldEraseWalkTarget(maid, target)) {
+            if (maid.distanceTo(target) < MIN_RANGED_DISTANCE) {
+                // 贴脸：和长矛一样往反方向退，退到安全距离再恢复正常的接近/站定逻辑
+                Vec3 away = maid.position().subtract(target.position());
+                if (away.lengthSqr() < 1.0E-4) {
+                    away = new Vec3(1, 0, 0);
+                }
+                Vec3 destination = maid.position().add(away.normalize().scale(5.0));
+                positionMemory.set(new EntityTracker(target, true));
+                walkTargetMemory.set(new WalkTarget(BlockPos.containing(destination), speedModifier.apply(maid), 1));
+            } else if (maid.canSee(target) && shouldEraseWalkTarget(maid, target)) {
                 walkTargetMemory.erase();
             } else {
                 positionMemory.set(new EntityTracker(target, true));

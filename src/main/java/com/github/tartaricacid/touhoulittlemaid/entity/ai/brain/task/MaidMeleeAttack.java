@@ -35,12 +35,14 @@ public class MaidMeleeAttack {
                           nearestVisibleLivingEntities
         ) -> (level, maid, gameTime) -> {
             LivingEntity target = context.get(attackTarget);
+            ItemStack weapon = maid.getMainHandItem();
+            boolean spearTooClose = weapon.has(DataComponents.ATTACK_RANGE)
+                    && maid.distanceTo(target) < 2.0;
             if (!isHoldingUsableProjectileWeapon(maid)
-                && maid.isWithinMeleeAttackRange(target)
+                && (maid.isWithinMeleeAttackRange(target) || spearTooClose)
                 && context.get(nearestVisibleLivingEntities).contains(target)
             ) {
                 lookTarget.set(new EntityTracker(target, true));
-                ItemStack weapon = maid.getMainHandItem();
                 // 长矛有 2 格最小距离：贴脸时刺击打不中，继续往前走只会更打不到。
                 // 这里主动后撤到 3 格左右，等距离拉开再出手。
                 if (weapon.has(DataComponents.ATTACK_RANGE) && isTooCloseForSpear(maid, target)) {

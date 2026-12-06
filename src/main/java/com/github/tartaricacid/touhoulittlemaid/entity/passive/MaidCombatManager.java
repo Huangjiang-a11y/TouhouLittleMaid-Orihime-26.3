@@ -96,21 +96,11 @@ public class MaidCombatManager {
         }
     }
 
-    /**
-     * 长矛的最小有效距离。玩家口径是 2 格；女仆作为生物走同一个
-     * {@code PiercingWeapon#attack}，按同一口径留出 2 格安全区即可。
-     */
-    private static final double SPEAR_MIN_RANGE = 2.0;
-
     boolean isWithinMeleeAttackRange(LivingEntity target) {
         // 26.3 把近战射程做成了物品组件（ATTACK_RANGE），矛的最小/最大距离都在里面。
-        // 但原版 SetWalkTargetFromAttackTargetIfTargetOutOfReach 用的是同一个判据：
-        // 如果“贴太近”也返回 false，女仆会继续往目标身上挤，越挤越打不到。
-        // 所以这里把“贴太近”也算作已在攻击范围内，让她停住；真正的出手时机在
-        // MaidMeleeAttack 里单独判定，太近就后退。
+        // 走位和出手都跟原版口径，贴太近的处理放在 MaidMeleeAttack 里（主动后撤）。
         if (maid.getMainHandItem().has(DataComponents.ATTACK_RANGE)) {
-            return maid.isWithinVanillaMeleeAttackRange(target)
-                    || maid.distanceTo(target) < SPEAR_MIN_RANGE;
+            return maid.isWithinVanillaMeleeAttackRange(target);
         }
         int favorability = maid.getFavorability();
         int attackPlusDistance = maid.getFavorabilityManager().getAttackDistancePlusByPoint(favorability);
