@@ -138,7 +138,7 @@ public class MaidBreathAirTask extends Behavior<EntityMaid> {
                 ItemStack foodStack = ItemsUtil.extractItem(backpackInv, stackSlot, canExtract.getCount(), false, null);
                 ItemStack handStack = itemInHand.copy();
                 maid.setItemInHand(eanHand, foodStack);
-                maid.memoryHandItemStack(handStack);
+                maid.memoryHandItemStack(handStack, eanHand);
                 itemInHand = maid.getItemInHand(eanHand);
                 this.startEatBreatheItem(maid, itemInHand, eanHand);
                 return true;

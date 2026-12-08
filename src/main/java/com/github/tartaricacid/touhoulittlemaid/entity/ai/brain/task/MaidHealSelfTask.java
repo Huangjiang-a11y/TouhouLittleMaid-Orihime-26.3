@@ -79,7 +79,7 @@ public class MaidHealSelfTask extends MaidCheckRateTask {
             ItemStack handStack = itemInHand.copy();
             maid.setItemInHand(eanHand, foodStack);
             itemInHand = maid.getItemInHand(eanHand);
-            maid.memoryHandItemStack(handStack);
+            maid.memoryHandItemStack(handStack, eanHand);
 
             for (IMaidMeal maidMeal : maidMeals) {
                 if (maidMeal.canMaidEat(maid, itemInHand, eanHand)) {

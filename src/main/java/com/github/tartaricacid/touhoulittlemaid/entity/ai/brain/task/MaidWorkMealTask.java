@@ -83,7 +83,7 @@ public class MaidWorkMealTask extends MaidCheckRateTask {
                     ItemStack foodStack = ItemsUtil.extractItem(backpackInv, i, cnt, false, null);
                     ItemStack handStack = itemInHand.copy();
                     maid.setItemInHand(eanHand, foodStack);
-                    maid.memoryHandItemStack(handStack);
+                    maid.memoryHandItemStack(handStack, eanHand);
                     itemInHand = maid.getItemInHand(eanHand);
                     hasFood = true;
                     break swapItemCheck;

@@ -89,6 +89,10 @@ public class MaidItemManager {
      */
     private final ItemStacksResourceHandler hideInv;
     /**
+     * 暂存物品原本所在的手；完成使用时必须放回这只手，而不是固定副手
+     */
+    private InteractionHand hiddenHand = InteractionHand.OFF_HAND;
+    /**
      * 用于工作任务可能需要的物品栏
      */
     private final ItemStacksResourceHandler taskInv;
@@ -436,21 +440,16 @@ public class MaidItemManager {
      *
      */
     void backCurrentHandItemStack(EntityMaid maid) {
-        // 先看看副手是否为空？
-        ItemStack offhandItem = maid.getItemInHand(InteractionHand.OFF_HAND);
-        if (!offhandItem.isEmpty()) {
-            var backpackInv = getAvailableBackpackInv();
-            ItemStack stack = ItemsUtil.insertItemStacked(backpackInv, offhandItem.copy(), false, null);
-            if (!stack.isEmpty()) {
-                ItemEntity itemEntity = new ItemEntity(maid.level(), maid.getX(), maid.getY() + 0.5, maid.getZ(), stack);
-                maid.level.addFreshEntity(itemEntity);
-            }
-        }
-        // 副手此时为空，那么插入我们的物品
         var hide = this.getHideInv();
         ItemStack stack = ItemUtil.getStack(hide, 0);
+        // 没有暂存物品就什么都不做。以前这里无论有没有吃东西都会把副手
+        // 物品塞回背包、再把副手设成空，副手盾牌/食物会被“挤掉”。
+        if (stack.isEmpty()) {
+            return;
+        }
         ItemStack output = ItemsUtil.extractItem(hide, 0, stack.getCount(), false, null);
-        maid.setItemInHand(InteractionHand.OFF_HAND, output);
+        // 放回原来被替换的那只手（主手/副手），不再固定塞副手
+        maid.setItemInHand(this.hiddenHand, output);
     }
 
     void onEquipItem(EquipmentSlot slot, ItemStack oldItem, ItemStack newItem) {
@@ -525,6 +524,11 @@ public class MaidItemManager {
      * @param itemStack 当前手上的物品（必须是能使用--需要持续使用的物品）
      */
     public void memoryHandItemStack(ItemStack itemStack) {
+        memoryHandItemStack(itemStack, InteractionHand.OFF_HAND);
+    }
+
+    public void memoryHandItemStack(ItemStack itemStack, InteractionHand hand) {
+        this.hiddenHand = hand;
         var hide = getHideInv();
         // 先检查内部存储是否已经有物品了，有就掉落
         ItemStack hideItemStack = ItemUtil.getStack(hide, 0);
@@ -661,6 +665,10 @@ public class MaidItemManager {
 
         default void memoryHandItemStack(ItemStack itemStack) {
             getItemManager().memoryHandItemStack(itemStack);
+        }
+
+        default void memoryHandItemStack(ItemStack itemStack, InteractionHand hand) {
+            getItemManager().memoryHandItemStack(itemStack, hand);
         }
     }
 }

@@ -114,7 +114,7 @@ public class MaidHomeMealTask extends MaidCheckRateTask {
             ItemStack refreshItemInHand = maid.getItemInHand(hand);
             for (IMaidMeal maidMeal : maidMeals) {
                 if (maidMeal.canMaidEat(maid, refreshItemInHand, hand)) {
-                    maid.memoryHandItemStack(handItemCopy);
+                    maid.memoryHandItemStack(handItemCopy, hand);
                     maidMeal.onMaidEat(maid, refreshItemInHand, hand);
                     if (maid.getOwner() instanceof ServerPlayer serverPlayer) {
                         InitTrigger.MAID_EVENT.trigger(serverPlayer, TriggerType.MAID_PICNIC_EAT);
