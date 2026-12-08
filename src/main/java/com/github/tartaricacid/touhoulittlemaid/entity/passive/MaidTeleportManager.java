@@ -48,6 +48,9 @@ public class MaidTeleportManager {
             if (TeleportHelper.teleport(maid)) {
                 maid.addEffect(new MobEffectInstance(MobEffects.GLOWING, 200, 1, true, false));
                 maid.setPortalCooldown();
+                // 传送成功后清掉旧的 portalProcess，否则它会一直被当成“还在门里”，
+                // 出现上游 issue #6 评论里的连续瞬移/高速闪烁。
+                maid.portalProcess = null;
             }
         }
     }
