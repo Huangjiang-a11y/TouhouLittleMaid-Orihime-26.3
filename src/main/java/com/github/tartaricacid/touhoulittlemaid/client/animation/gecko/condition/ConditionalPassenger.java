@@ -1,6 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.client.animation.gecko.condition;
 
-import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
@@ -14,8 +14,8 @@ import static com.github.tartaricacid.touhoulittlemaid.util.IdentifierUtil.isVal
 
 public class ConditionalPassenger {
     private static final String EMPTY = "";
-    private final Set<Identifier> idTest = new ReferenceOpenHashSet<>();
-    private final Set<TagKey<EntityType<?>>> tagTest = new ReferenceOpenHashSet<>();
+    private final Set<Identifier> idTest = new ObjectOpenHashSet<>();
+    private final Set<TagKey<EntityType<?>>> tagTest = new ObjectOpenHashSet<>();
     private final String idPre;
     private final String tagPre;
 

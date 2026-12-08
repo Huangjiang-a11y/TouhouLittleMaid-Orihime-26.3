@@ -2,7 +2,7 @@ package com.github.tartaricacid.touhoulittlemaid.client.animation.gecko.conditio
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import it.unimi.dsi.fastutil.objects.Reference2ReferenceOpenHashMap;
-import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
@@ -38,7 +38,7 @@ public class ConditionArmor {
                 return;
             }
             Identifier res = Identifier.parse(id);
-            idTest.computeIfAbsent(type, t -> new ReferenceOpenHashSet<>()).add(res);
+            idTest.computeIfAbsent(type, t -> new ObjectOpenHashSet<>()).add(res);
             return;
         }
 
@@ -56,7 +56,7 @@ public class ConditionArmor {
                     Registries.ITEM,
                     Identifier.parse(id)
             );
-            tagTest.computeIfAbsent(type, t -> new ReferenceOpenHashSet<>()).add(tagKey);
+            tagTest.computeIfAbsent(type, t -> new ObjectOpenHashSet<>()).add(tagKey);
         }
     }
 

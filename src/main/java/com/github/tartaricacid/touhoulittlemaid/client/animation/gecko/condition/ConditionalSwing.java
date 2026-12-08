@@ -1,7 +1,7 @@
 package com.github.tartaricacid.touhoulittlemaid.client.animation.gecko.condition;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
-import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
@@ -26,10 +26,10 @@ public class ConditionalSwing {
     private final String tagPre;
     private final String extraPre;
 
-    private final Set<Identifier> idTest = new ReferenceOpenHashSet<>();
-    private final Set<TagKey<Item>> tagTest = new ReferenceOpenHashSet<>();
-    private final Set<ItemUseAnimation> extraTest = new ReferenceOpenHashSet<>();
-    private final Set<String> innerTest = new ReferenceOpenHashSet<>();
+    private final Set<Identifier> idTest = new ObjectOpenHashSet<>();
+    private final Set<TagKey<Item>> tagTest = new ObjectOpenHashSet<>();
+    private final Set<ItemUseAnimation> extraTest = new ObjectOpenHashSet<>();
+    private final Set<String> innerTest = new ObjectOpenHashSet<>();
 
     public ConditionalSwing(InteractionHand hand) {
         this.hand = hand;

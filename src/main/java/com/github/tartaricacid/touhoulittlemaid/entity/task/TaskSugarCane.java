@@ -70,7 +70,13 @@ public class TaskSugarCane implements IFarmTask {
     }
 
     private boolean canSustainSugarCane(BlockState state) {
-        return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND);
+        // 26.x 的 BlockTags.DIRT 在部分版本里不含草方块/菌丝/苔藓等，
+        // 上游 issue #13 就是这些方块上的甘蔗不工作；这里显式补齐。
+        return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND)
+                || state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.PODZOL)
+                || state.is(Blocks.MYCELIUM) || state.is(Blocks.MUD)
+                || state.is(Blocks.MOSS_BLOCK) || state.is(Blocks.PALE_MOSS_BLOCK)
+                || state.is(Blocks.ROOTED_DIRT) || state.is(Blocks.COARSE_DIRT);
     }
 
     private boolean hasWaterSourceBlock(Level world, BlockPos basePos) {

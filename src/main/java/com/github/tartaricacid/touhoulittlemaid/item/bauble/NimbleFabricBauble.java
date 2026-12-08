@@ -38,7 +38,11 @@ public class NimbleFabricBauble implements IMaidBauble {
 
         ItemStack stack = ItemUtil.getStack(maid.getMaidBauble(), slot);
         maid.hurtAndBreak(stack, 1);
-        maid.getMaidBauble().set(slot, ItemVariant.of(stack), 1);
+        // 最后一点耐久被打掉时 stack 会变成空堆叠；这时必须写回 amount=0，
+        // 否则 Fabric 的 ItemVariant.of(空堆叠) + 数量 1 会触发空资源正数量异常。
+        maid.getMaidBauble().set(slot,
+                stack.isEmpty() ? ItemVariant.blank() : ItemVariant.of(stack),
+                stack.getCount());
 
         for (int i = 0; i < MAX_RETRY; i++) {
             if (TeleportHelper.teleport(maid)) {

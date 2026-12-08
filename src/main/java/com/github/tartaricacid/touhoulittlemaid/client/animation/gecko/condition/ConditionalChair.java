@@ -1,7 +1,7 @@
 package com.github.tartaricacid.touhoulittlemaid.client.animation.gecko.condition;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.item.EntityChair;
-import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 
@@ -11,7 +11,7 @@ import static com.github.tartaricacid.touhoulittlemaid.util.IdentifierUtil.isVal
 
 public class ConditionalChair {
     private static final String EMPTY = "";
-    private final Set<String> idTest = new ReferenceOpenHashSet<>();
+    private final Set<String> idTest = new ObjectOpenHashSet<>();
     private final String idPre;
 
     public ConditionalChair() {
