@@ -109,7 +109,13 @@ public class AttackTaskConfigGui extends MaidTaskConfigGui<TaskConfigContainer> 
                 return;
             }
             Identifier id = attackGroupsKey.get(index);
-            EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(id).get().value();
+            // 配置里可能留着已经被移除的模组实体 id；直接 .get() 会让整个任务
+            // 配置界面抛 NoSuchElementException，这里跳过无效 id。
+            var typeHolder = BuiltInRegistries.ENTITY_TYPE.get(id);
+            if (typeHolder.isEmpty()) {
+                continue;
+            }
+            EntityType<?> type = typeHolder.get().value();
             Component name = type.getDescription();
             int yOffset = startTop + 31 + 13 * i;
             this.addRenderableWidget(new MonsterListButton(name, startLeft - 1, yOffset, id, this));
