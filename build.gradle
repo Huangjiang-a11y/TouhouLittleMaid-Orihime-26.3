@@ -368,7 +368,7 @@ processResources {
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 tasks.withType(JavaCompile).configureEach {
-    options.compilerArgs += ['-Xlint:-removal', '-Xmaxerrs', '10000']
+    options.compilerArgs += ['-Xlint:-removal']
     options.encoding = 'UTF-8'
 }
 
