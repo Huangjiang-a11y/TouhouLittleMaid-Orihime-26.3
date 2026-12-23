@@ -18,7 +18,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -126,18 +125,9 @@ public class BaubleContainer extends MaidMainContainer {
             if (slot instanceof ITriggerSlotChange slotChange) {
                 slotChange.onShiftTakeoff(player, stack1);
             }
-
-            // 用来修正护甲值不变化的问题
-            if (PLAYER_INVENTORY_SIZE <= index && index < PLAYER_INVENTORY_SIZE + 4) {
-                EquipmentSlot equipmentSlot = SLOT_IDS[index - PLAYER_INVENTORY_SIZE];
-                maid.setItemSlot(equipmentSlot, stack1);
-            }
-            // 还有主副手
-            if (PLAYER_INVENTORY_SIZE + 4 <= index && index < PLAYER_INVENTORY_SIZE + 6) {
-                int slotIndex = index - PLAYER_INVENTORY_SIZE - 4;
-                EquipmentSlot equipmentSlot = slotIndex == 0 ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
-                maid.setItemSlot(equipmentSlot, stack1);
-            }
+            // 槽位本身已由 ResourceHandlerSlot -> 装备包装器同步到女仆装备栏并触发装备变化，
+            // 不要再用 stack1 调 setItemSlot：那会把已移走的物品塞回槽位，配合 26.3 的
+            // doClick 循环（quickMoveStack 返回非空且槽内仍是同物品时反复调用）会刷出满背包物品。
         }
         return stack1;
     }
