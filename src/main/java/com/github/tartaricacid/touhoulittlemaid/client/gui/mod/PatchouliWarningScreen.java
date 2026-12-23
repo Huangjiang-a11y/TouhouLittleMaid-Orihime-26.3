@@ -39,10 +39,13 @@ public class PatchouliWarningScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int pMouseX = graphics.mouseX();
+        int pMouseY = graphics.mouseY();
+        float pPartialTick = graphics.partialTicks();
         ActiveTextCollector textRenderer = graphics.textRenderer();
         this.message.visitLines(TextAlignment.CENTER, this.width / 2, 100, 9, textRenderer);
-        super.extractRenderState(graphics, pMouseX, pMouseY, pPartialTick);
+        super.extractRenderState(graphics);
     }
 
     private void openUrl(String url) {

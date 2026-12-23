@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.client.gui.entity.maid;
 
+import com.github.tartaricacid.touhoulittlemaid.client.util.PreviewRenderStateCache;
 import cn.sh1rocu.touhoulittlemaid.mixin.accessor.ScreenAccessor;
 import com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid;
 import com.github.tartaricacid.touhoulittlemaid.api.client.gui.ITooltipButton;
@@ -160,14 +161,17 @@ public abstract class AbstractMaidContainerGui<T extends AbstractMaidContainer> 
 
     @Override
     @SuppressWarnings("all")
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTicks = graphics.partialTicks();
         // fixme: https://github.com/TartaricAcid/TouhouLittleMaid/issues/416
         // 临时修复，应该采用更好的办法！
         if (this.maid == null) {
             return;
         }
         this.drawModInfo(graphics);
-        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        super.extractRenderState(graphics);
         drawModInfo(graphics);
         this.drawEffectInfo(graphics);
         this.drawCurrentTaskText(graphics);
@@ -233,7 +237,10 @@ public abstract class AbstractMaidContainerGui<T extends AbstractMaidContainer> 
     }
 
     @Override
-    public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float a = graphics.partialTicks();
         GuiTools.guiBlit(graphics, BG, leftPos, topPos, 0, 0, imageWidth, imageHeight);
         SortButtonScreen.renderBackground(graphics, leftPos + 249, topPos + 166);
         this.drawMaidCharacter(graphics, mouseX, mouseY);
@@ -242,10 +249,8 @@ public abstract class AbstractMaidContainerGui<T extends AbstractMaidContainer> 
         this.drawSideTabGui(graphics, a, mouseX, mouseY);
     }
 
-    @Override
     protected void extractTooltip(GuiGraphicsExtractor graphics, int x, int y) {
         graphics.pose().pushMatrix();
-        super.extractTooltip(graphics, x, y);
         renderTransTooltip(home, graphics, x, y, "gui.touhou_little_maid.button.home");
         renderTransTooltip(pick, graphics, x, y, "gui.touhou_little_maid.button.pickup");
         renderTransTooltip(ride, graphics, x, y, "gui.touhou_little_maid.button.maid_riding_set");
@@ -269,7 +274,7 @@ public abstract class AbstractMaidContainerGui<T extends AbstractMaidContainer> 
     }
 
     @Override
-    protected void extractLabels(@NonNull GuiGraphicsExtractor graphics, int x, int y) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         this.drawTaskPageCount(graphics);
     }
 
@@ -299,9 +304,9 @@ public abstract class AbstractMaidContainerGui<T extends AbstractMaidContainer> 
         this.addRenderableWidget(pageUp);
         this.addRenderableWidget(pageDown);
         this.addRenderableWidget(pageClose);
-        pageUp.visible = TASK_LIST_OPEN;
-        pageDown.visible = TASK_LIST_OPEN;
-        pageClose.visible = TASK_LIST_OPEN;
+        pageUp.setVisible(TASK_LIST_OPEN);
+        pageDown.setVisible(TASK_LIST_OPEN);
+        pageClose.setVisible(TASK_LIST_OPEN);
     }
 
     private void taskPageUp() {
@@ -353,7 +358,7 @@ public abstract class AbstractMaidContainerGui<T extends AbstractMaidContainer> 
                 b -> taskButtonPressed(maidTask, enable[0]),
                 getTaskTooltips(maidTask, enable[0], enableConditionDesc), Component.empty());
         this.addRenderableWidget(button);
-        button.visible = TASK_LIST_OPEN;
+        button.setVisible(TASK_LIST_OPEN);
     }
 
     // 用于开放切换任务时对当前 GUI 的操作
@@ -548,7 +553,7 @@ public abstract class AbstractMaidContainerGui<T extends AbstractMaidContainer> 
     }
 
     private void drawMaidCharacter(GuiGraphicsExtractor graphics, int x, int y) {
-        InventoryScreen.extractEntityInInventoryFollowsMouse(
+        PreviewRenderStateCache.extractEntityInInventoryFollowsMouse(
                 graphics,
                 leftPos + 6,
                 topPos + 12,

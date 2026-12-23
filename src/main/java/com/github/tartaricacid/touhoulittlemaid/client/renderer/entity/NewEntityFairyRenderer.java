@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.client.renderer.entity;
 
+import com.github.tartaricacid.touhoulittlemaid.util.MathUtil;
 import com.github.tartaricacid.touhoulittlemaid.util.IdentifierUtil;
 import com.github.tartaricacid.touhoulittlemaid.client.renderer.entity.state.EntityFairyRenderState;
 import com.github.tartaricacid.touhoulittlemaid.client.resource.bedrock.InternalBedrockModelRegistry;
@@ -47,7 +48,7 @@ public class NewEntityFairyRenderer extends MobRenderer<EntityFairy, EntityFairy
         if (state.isRick) {
             return TEXTURE_RICK;
         }
-        int index = Mth.clamp(state.fairyTypeOrdinal, 0, TEXTURE.length - 1);
+        int index = MathUtil.clamp(state.fairyTypeOrdinal, 0, TEXTURE.length - 1);
         return TEXTURE[index];
     }
 

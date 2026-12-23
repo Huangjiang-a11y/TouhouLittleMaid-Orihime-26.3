@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.entity.ai.brain.task;
 
+import com.github.tartaricacid.touhoulittlemaid.util.MathUtil;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mojang.datafixers.kinds.IdF;
 import com.mojang.datafixers.kinds.OptionalBox;
@@ -79,7 +80,7 @@ public class MaidRangedWalkToTarget {
         // 已经进到自己的有效射程里，就别再往目标身上凑了（否则远程女仆会一路走成近战，
         // 因为 WalkTarget 的 closeEnough 是 0，MoveToTargetSink 会一直走到目标所在方块）。
         // 交给 GunAttackStrafingTask / MaidAttackStrafingTask 保持距离即可。
-        float engageDistance = Mth.clamp(maid.searchRadius() * 0.25F, 8.0F, 16.0F);
+        float engageDistance = MathUtil.clamp(maid.searchRadius() * 0.25F, 8.0F, 16.0F);
         if (maid.distanceTo(target) <= engageDistance) {
             return true;
         }

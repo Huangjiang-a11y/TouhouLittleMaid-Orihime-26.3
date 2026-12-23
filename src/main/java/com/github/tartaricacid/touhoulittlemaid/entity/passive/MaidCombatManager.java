@@ -1,5 +1,7 @@
 package com.github.tartaricacid.touhoulittlemaid.entity.passive;
 
+import java.util.Optional;
+import com.github.tartaricacid.touhoulittlemaid.util.MathUtil;
 import cn.sh1rocu.touhoulittlemaid.util.enchant.EnchantmentUtil;
 import cn.sh1rocu.touhoulittlemaid.util.transfer.ItemUtil;
 import com.github.tartaricacid.touhoulittlemaid.api.event.MaidAttackEvent;
@@ -174,7 +176,7 @@ public class MaidCombatManager {
         }
         if (source.getEntity() instanceof Player player && maid.isAlliedTo(player)) {
             // 主人和同 Team 玩家对自己女仆的伤害数值为 1/5，最大为 2
-            amount = Mth.clamp(amount / 5, 0, 2);
+            amount = MathUtil.clamp(amount / 5, 0, 2);
             return superHurtServer.test(level, source, amount);
         }
         // 使用盾牌
@@ -285,12 +287,12 @@ public class MaidCombatManager {
         return null;
     }
 
-    float applyItemBlocking(ServerLevel level, DamageSource source, float damage,
-                            TriFunction<ServerLevel, DamageSource, Float, Float> superMethod
+    Optional<Float> applyItemBlocking(ServerLevel level, DamageSource source, float damage,
+                            TriFunction<ServerLevel, DamageSource, Float, Optional<Float>> superMethod
     ) {
         boolean shouldPredicateBlockItemBreaking = maid.isBlocking();
         InteractionHand interactionhand = maid.getUsedItemHand();
-        float v = superMethod.apply(level, source, damage);
+        Optional<Float> v = superMethod.apply(level, source, damage);
         if (shouldPredicateBlockItemBreaking && maid.getUseItem().isEmpty()) {
             if (interactionhand == InteractionHand.MAIN_HAND) {
                 maid.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);

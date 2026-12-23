@@ -25,8 +25,11 @@ public class DefaultMaidTaskConfigGui extends MaidTaskConfigGui<TaskConfigContai
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float a = graphics.partialTicks();
+        super.extractBackground(graphics);
         GuiTools.guiBlit(graphics,BG, leftPos + 80, topPos + 28, 0, 0, imageWidth, 137);
     }
 

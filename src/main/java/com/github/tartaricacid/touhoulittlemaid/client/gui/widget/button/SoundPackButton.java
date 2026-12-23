@@ -29,8 +29,11 @@ public class SoundPackButton extends FlatColorButton {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float pPartialTick) {
-        super.extractContents(graphics, mouseX, mouseY, pPartialTick);
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float pPartialTick = graphics.partialTicks();
+        super.extractContents(graphics);
         Identifier icon = info.getIcon();
         if (icon == null) {
             GuiTools.guiBlit(graphics, ICON, this.getX() + 4, this.getY() + 5, 32, 32,

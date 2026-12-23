@@ -1,5 +1,14 @@
 package com.github.tartaricacid.touhoulittlemaid.client.particle;
 
+import net.minecraft.commands.ParseContext;
+import net.minecraft.commands.arguments.ValidationWrapper;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.server.permissions.PermissionSet;
+import net.minecraft.util.context.ContextKeySet;
+import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.level.storage.loot.Validatable;
 import com.github.tartaricacid.touhoulittlemaid.geckolib3.core.molang.context.IContext;
 import com.github.tartaricacid.touhoulittlemaid.molang.runtime.ExecutionContext;
 import com.github.tartaricacid.touhoulittlemaid.molang.runtime.Function;
@@ -76,7 +85,27 @@ public class ParticleSpawner {
                                       double particleSpeed, int count, int particleLifeTime, boolean absPos, RandomSource random)
             throws CommandSyntaxException, ExecutionException {
         ParticleOptions particleOptions = PARTICLE_OPTIONS_CACHE.get(id, () ->
-                ParticleArgument.readParticle(new StringReader(id), entity.level().registryAccess()));
+                ParticleArgument.INSTANCE.parse(new StringReader(id), new ParseContext() {
+                    @Override
+                    public HolderGetter.Provider holderGetters() {
+                        return entity.level().registryAccess();
+                    }
+
+                    @Override
+                    public FeatureFlagSet enabledFeatures() {
+                        return FeatureFlags.DEFAULT_FLAGS;
+                    }
+
+                    @Override
+                    public PermissionSet permissions() {
+                        return PermissionSet.NO_PERMISSIONS;
+                    }
+
+                    @Override
+                    public <T extends Validatable> ValidationWrapper<T> getOrCreateValidationWrapper(Holder<T> holder, ContextKeySet contextKeySet) throws CommandSyntaxException {
+                        return ValidationWrapper.Provider.IMMEDIATE.getOrCreate(holder, contextKeySet);
+                    }
+                }));
         if (particleOptions == null) {
             return;
         }

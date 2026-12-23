@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.loot;
 
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import com.github.tartaricacid.touhoulittlemaid.util.IdentifierUtil;
 import com.github.tartaricacid.touhoulittlemaid.init.InitItems;
 import com.github.tartaricacid.touhoulittlemaid.item.ItemSmartSlab;
@@ -36,6 +37,10 @@ public class SetInitMaidOwnerFunction extends LootItemConditionalFunction {
 
     public static SetInitMaidOwnerFunction.Builder create() {
         return new SetInitMaidOwnerFunction.Builder();
+    }
+
+    @Override
+    protected void validateCustom(ValidationContext context) {
     }
 
     @Override

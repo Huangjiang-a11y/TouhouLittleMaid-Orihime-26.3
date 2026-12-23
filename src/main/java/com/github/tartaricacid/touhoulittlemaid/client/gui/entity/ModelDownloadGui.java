@@ -190,11 +190,14 @@ public class ModelDownloadGui extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float pPartialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float pPartialTick = graphics.partialTicks();
         this.renderBase(graphics);
         this.renderSearchBox(graphics, mouseX, mouseY, pPartialTick);
         this.renderPageNumber(graphics);
-        super.extractRenderState(graphics, mouseX, mouseY, pPartialTick);
+        super.extractRenderState(graphics);
         this.renderBaseButtons(graphics);
         this.renderPackHandleButtons(graphics);
         this.renderNoDataTips(graphics);
@@ -236,7 +239,7 @@ public class ModelDownloadGui extends Screen {
         graphics.text(font, Component.translatable("gui.touhou_little_maid.resources_download.hot_search"), x + 274, y + 102, 0xFFFFFFFF);
         graphics.textWithWordWrap(font, Component.translatable("gui.touhou_little_maid.resources_download.hot_search_key"),
                 x + 274, y + 115, 146, 0xFFAAAAAA);
-        textField.extractRenderState(graphics, pMouseX, pMouseY, pPartialTick);
+        textField.extractRenderState(graphics);
         if (textField.getValue().isEmpty() && !textField.isFocused()) {
             graphics.text(font, Component.translatable("gui.touhou_little_maid.resources_download.search").withStyle(ChatFormatting.ITALIC), x + 277, y + 83, 0xFF777777);
         }

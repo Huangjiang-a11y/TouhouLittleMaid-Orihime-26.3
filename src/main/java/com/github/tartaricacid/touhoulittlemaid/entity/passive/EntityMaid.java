@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.entity.passive;
 
+import java.util.Optional;
 import com.github.tartaricacid.touhoulittlemaid.entity.data.ConfigData;
 import com.github.tartaricacid.touhoulittlemaid.init.InitDataAttachment;
 import cn.sh1rocu.touhoulittlemaid.api.extension.IEntity;
@@ -878,7 +879,7 @@ public class EntityMaid extends MaidManagerHost implements IEntity, CrossbowAtta
     }
 
     @Override
-    public float applyItemBlocking(ServerLevel level, DamageSource source, float damage) {
+    public Optional<Float> applyItemBlocking(ServerLevel level, DamageSource source, float damage) {
         return this.combatManager.applyItemBlocking(
                 level, source, damage, super::applyItemBlocking
         );

@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.entity.item;
 
+import com.github.tartaricacid.touhoulittlemaid.util.MathUtil;
 import com.github.tartaricacid.touhoulittlemaid.init.InitSounds;
 import com.github.tartaricacid.touhoulittlemaid.util.IdentifierUtil;
 import com.mojang.serialization.Codec;
@@ -168,7 +169,7 @@ public class EntityBox extends Entity {
     }
 
     private void setTextureIndex(int index) {
-        int clamped = Mth.clamp(index, 1, MAX_TEXTURE_SIZE - 1);
+        int clamped = MathUtil.clamp(index, 1, MAX_TEXTURE_SIZE - 1);
         this.entityData.set(TEXTURE_INDEX, clamped);
     }
 

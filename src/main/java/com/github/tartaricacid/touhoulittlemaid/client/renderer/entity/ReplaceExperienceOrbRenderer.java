@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.client.renderer.entity;
 
+import com.github.tartaricacid.touhoulittlemaid.util.MathUtil;
 import com.github.tartaricacid.touhoulittlemaid.config.subconfig.VanillaConfig;
 import com.github.tartaricacid.touhoulittlemaid.util.IdentifierUtil;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -49,7 +50,7 @@ public class ReplaceExperienceOrbRenderer extends EntityRenderer<ExperienceOrb, 
 
     @Override
     protected int getBlockLightLevel(ExperienceOrb entity, BlockPos pos) {
-        return Mth.clamp(super.getBlockLightLevel(entity, pos) + 7, 0, 15);
+        return MathUtil.clamp(super.getBlockLightLevel(entity, pos) + 7, 0, 15);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.data;
 
+import com.github.tartaricacid.touhoulittlemaid.util.MathUtil;
 import com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid;
 import com.github.tartaricacid.touhoulittlemaid.config.subconfig.MaidConfig;
 import com.mojang.serialization.Codec;
@@ -63,7 +64,7 @@ public class MaidNumAttachment {
     }
 
     public void set(int num) {
-        this.num = Mth.clamp(num, 0, getMaxNum());
+        this.num = MathUtil.clamp(num, 0, getMaxNum());
     }
 
     public int getMaxNum() {

@@ -14,14 +14,17 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 
 public final class InitContainerGui {
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void registerScreen(MenuType type, MenuScreens.ScreenConstructor constructor) {
+    private static <T extends AbstractContainerMenu, U extends Screen & MenuAccess<T>> void registerScreen(MenuType<T> type, MenuScreens.ScreenConstructor<T, U> constructor) {
         ResourceKey key = ResourceKey.create(ClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(type));
         Registry.register(BuiltInClientRegistries.MENU_SCREEN, key, constructor);
     }

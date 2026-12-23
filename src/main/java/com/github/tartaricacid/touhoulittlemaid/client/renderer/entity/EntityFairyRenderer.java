@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.client.renderer.entity;
 
+import com.github.tartaricacid.touhoulittlemaid.util.MathUtil;
 import com.github.tartaricacid.touhoulittlemaid.util.IdentifierUtil;
 import com.github.tartaricacid.touhoulittlemaid.client.renderer.entity.state.EntityFairyRenderState;
 import com.github.tartaricacid.touhoulittlemaid.client.resource.bedrock.InternalBedrockModelRegistry;
@@ -60,7 +61,7 @@ public class EntityFairyRenderer extends MobRenderer<EntityFairy, EntityFairyRen
 
     @Override
     public Identifier getTextureLocation(EntityFairyRenderState state) {
-        int index = Mth.clamp(state.fairyTypeOrdinal, 0, TEXTURE.length - 1);
+        int index = MathUtil.clamp(state.fairyTypeOrdinal, 0, TEXTURE.length - 1);
         return TEXTURE[index];
     }
 

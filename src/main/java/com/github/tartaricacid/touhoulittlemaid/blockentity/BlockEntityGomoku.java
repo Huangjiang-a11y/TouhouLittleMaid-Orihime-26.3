@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.blockentity;
 
+import com.github.tartaricacid.touhoulittlemaid.util.MathUtil;
 import com.github.tartaricacid.touhoulittlemaid.api.block.IBoardGameEntityBlock;
 import com.github.tartaricacid.touhoulittlemaid.api.game.gomoku.Point;
 import com.github.tartaricacid.touhoulittlemaid.api.game.gomoku.GomokuCodec;
@@ -129,7 +130,7 @@ public class BlockEntityGomoku extends BlockEntityJoy implements IBoardGameEntit
     }
 
     public Statue getStatue() {
-        return Statue.values()[Mth.clamp(statue, 0, Statue.values().length - 1)];
+        return Statue.values()[MathUtil.clamp(statue, 0, Statue.values().length - 1)];
     }
 
     public int getChessCounter() {

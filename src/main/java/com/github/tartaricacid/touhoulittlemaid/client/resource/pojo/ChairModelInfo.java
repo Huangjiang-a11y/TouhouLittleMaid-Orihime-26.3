@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.client.resource.pojo;
 
+import com.github.tartaricacid.touhoulittlemaid.util.MathUtil;
 import com.google.gson.JsonSyntaxException;
 import com.google.gson.annotations.SerializedName;
 import it.unimi.dsi.fastutil.objects.ReferenceLists;
@@ -142,7 +143,7 @@ public class ChairModelInfo implements IModelInfo {
                 animation = animation.stream().filter(res -> res.getPath().endsWith(GECKO_ANIMATION)).collect(Collectors.toList());
             }
         }
-        renderEntityScale = Mth.clamp(renderEntityScale, RENDER_ENTITY_SCALE_MIN, RENDER_ENTITY_SCALE_MAX);
+        renderEntityScale = MathUtil.clamp(renderEntityScale, RENDER_ENTITY_SCALE_MIN, RENDER_ENTITY_SCALE_MAX);
         // 将写入的高度转换为游戏内部的高度
         mountedYOffset = (mountedYOffset - 3) * 0.0625f;
         return this;

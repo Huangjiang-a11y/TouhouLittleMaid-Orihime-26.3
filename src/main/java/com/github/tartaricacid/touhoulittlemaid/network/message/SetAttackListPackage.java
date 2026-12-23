@@ -23,7 +23,7 @@ public record SetAttackListPackage(int entityId,
     public static final CustomPacketPayload.Type<SetAttackListPackage> TYPE = new CustomPacketPayload.Type<>(modLoc("set_attack_list"));
     public static final StreamCodec<ByteBuf, Map<Identifier, MonsterType>> LIST_STREAM_CODEC = ByteBufCodecs.map(HashMap::new,
             Identifier.STREAM_CODEC,
-            ByteBufCodecs.fromCodec(MonsterType.CODEC),
+            ByteBufCodecs.fromCodecTrusted(MonsterType.CODEC),
             65536
     );
 

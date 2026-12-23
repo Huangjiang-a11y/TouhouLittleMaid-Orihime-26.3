@@ -42,8 +42,11 @@ public class SmallBackpackContainerScreen extends AbstractMaidContainerGui<Small
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float pPartialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, pPartialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float pPartialTick = graphics.partialTicks();
+        super.extractBackground(graphics);
         GuiTools.guiBlit(graphics, BACKPACK, leftPos + 85, topPos + 36, 0, 0, 165, 128);
         graphics.fill(leftPos + 142, topPos + 81, leftPos + 250, topPos + 117, 0xaa222222);
         GuiTools.guiBlit(graphics, BACKPACK, leftPos + 190, topPos + 92, 165, 0, 11, 11);

@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.client.renderer.entity.chatbubble.implement;
 
+import com.github.tartaricacid.touhoulittlemaid.util.MathUtil;
 import com.github.tartaricacid.touhoulittlemaid.client.renderer.entity.EntityMaidRenderer;
 import com.github.tartaricacid.touhoulittlemaid.client.renderer.entity.chatbubble.EntityGraphics;
 import com.github.tartaricacid.touhoulittlemaid.client.renderer.entity.chatbubble.IChatBubbleRenderer;
@@ -32,9 +33,9 @@ public class ProgressChatBubbleRenderer implements IChatBubbleRenderer {
         this.split = font.split(text, MAX_WIDTH);
         this.barBackgroundColor = barBackgroundColor;
         this.barForegroundColor = barForegroundColor;
-        this.progress = Mth.clamp(progress, 0d, 1d);
+        this.progress = MathUtil.clamp(progress, 0d, 1d);
         this.alignCenter = alignCenter;
-        this.width = Mth.clamp(font.width(text), 100, MAX_WIDTH);
+        this.width = MathUtil.clamp(font.width(text), 100, MAX_WIDTH);
         this.height = split.size() * font.lineHeight + 12;
     }
 

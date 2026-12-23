@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.client.gui.entity.maid.task;
 
+import com.github.tartaricacid.touhoulittlemaid.util.MathUtil;
 import com.github.tartaricacid.touhoulittlemaid.client.gui.widget.button.MonsterListButton;
 import com.github.tartaricacid.touhoulittlemaid.client.gui.widget.button.TouhouImageButton;
 import com.github.tartaricacid.touhoulittlemaid.entity.misc.MonsterType;
@@ -77,7 +78,7 @@ public class AttackTaskConfigGui extends MaidTaskConfigGui<TaskConfigContainer> 
         attackGroupsKey.addAll(neutral);
         attackGroupsKey.addAll(friendly);
 
-        this.page = Mth.clamp(this.page, 0, (this.attackGroupsKey.size() - 1) / 7);
+        this.page = MathUtil.clamp(this.page, 0, (this.attackGroupsKey.size() - 1) / 7);
     }
 
     @Override
@@ -94,12 +95,12 @@ public class AttackTaskConfigGui extends MaidTaskConfigGui<TaskConfigContainer> 
 
         this.addRenderableWidget(new TouhouImageButton(startLeft + 121, startTop + 20, 5, 9, 0, 176, 9, BG, b -> {
             this.page = this.page - 1;
-            this.page = Mth.clamp(this.page, 0, (this.attackGroupsKey.size() - 1) / 7);
+            this.page = MathUtil.clamp(this.page, 0, (this.attackGroupsKey.size() - 1) / 7);
             this.init();
         }));
         this.addRenderableWidget(new TouhouImageButton(startLeft + 156, startTop + 20, 5, 9, 5, 176, 9, BG, b -> {
             this.page = this.page + 1;
-            this.page = Mth.clamp(this.page, 0, (this.attackGroupsKey.size() - 1) / 7);
+            this.page = MathUtil.clamp(this.page, 0, (this.attackGroupsKey.size() - 1) / 7);
             this.init();
         }));
 
@@ -153,7 +154,7 @@ public class AttackTaskConfigGui extends MaidTaskConfigGui<TaskConfigContainer> 
 
     @Override
     protected void renderAddition(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        this.inputField.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        this.inputField.extractRenderState(graphics);
 
         MutableComponent pageText = Component.literal(String.format("%d/%d", this.page + 1, (this.attackGroupsKey.size() - 1) / 7 + 1));
         graphics.centeredText(font, pageText, leftPos + 228, topPos + 57, 0xFFFFFFFF);
@@ -161,8 +162,11 @@ public class AttackTaskConfigGui extends MaidTaskConfigGui<TaskConfigContainer> 
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float a = graphics.partialTicks();
+        super.extractBackground(graphics);
         GuiTools.guiBlit(graphics, BG, leftPos + 80, topPos + 28, 0, 0, imageWidth, 137);
     }
 

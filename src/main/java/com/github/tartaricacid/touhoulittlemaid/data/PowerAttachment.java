@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.data;
 
+import com.github.tartaricacid.touhoulittlemaid.util.MathUtil;
 import com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -55,7 +56,7 @@ public class PowerAttachment {
     }
 
     public void set(float points) {
-        this.power = Mth.clamp(points, 0, MAX_POWER);
+        this.power = MathUtil.clamp(points, 0, MAX_POWER);
     }
 
     public float get() {

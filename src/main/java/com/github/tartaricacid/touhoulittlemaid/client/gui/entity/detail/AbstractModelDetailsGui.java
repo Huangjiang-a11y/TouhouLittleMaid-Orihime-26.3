@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.client.gui.entity.detail;
 
+import com.github.tartaricacid.touhoulittlemaid.util.MathUtil;
 import cn.sh1rocu.touhoulittlemaid.mixin.accessor.ScreenAccessor;
 import com.github.tartaricacid.touhoulittlemaid.util.IdentifierUtil;
 import com.github.tartaricacid.touhoulittlemaid.client.gui.widget.button.TouhouImageButton;
@@ -104,7 +105,10 @@ public abstract class AbstractModelDetailsGui<T extends LivingEntity, E extends 
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTicks = graphics.partialTicks();
         if (minecraft == null) {
             return;
         }
@@ -115,7 +119,7 @@ public abstract class AbstractModelDetailsGui<T extends LivingEntity, E extends 
         this.fillGradient(graphics, TOP_STATUS_BAR_SIZE, 0xfe282c34);
         graphics.text(font, getTitle(), 6, 4, 0xffaaaaaa);
         for (Renderable renderable : ((ScreenAccessor) this).tlm$getRenderables()) {
-            renderable.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            renderable.extractRenderState(graphics);
         }
     }
 
@@ -183,7 +187,7 @@ public abstract class AbstractModelDetailsGui<T extends LivingEntity, E extends 
 
     private void changeScaleValue(float amount) {
         float tmp = scale + amount * scale;
-        scale = Mth.clamp(tmp, SCALE_MIN, SCALE_MAX);
+        scale = MathUtil.clamp(tmp, SCALE_MIN, SCALE_MAX);
     }
 
 

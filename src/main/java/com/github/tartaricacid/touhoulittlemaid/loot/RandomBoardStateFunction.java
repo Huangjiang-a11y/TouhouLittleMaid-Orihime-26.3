@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.loot;
 
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import com.github.tartaricacid.touhoulittlemaid.datapack.BoardStateData;
 import com.github.tartaricacid.touhoulittlemaid.datapack.pojo.BoardStateRecord;
 import com.github.tartaricacid.touhoulittlemaid.item.ItemBoardState;
@@ -57,6 +58,10 @@ public class RandomBoardStateFunction extends LootItemConditionalFunction {
             }
         }
         return false;
+    }
+
+    @Override
+    protected void validateCustom(ValidationContext context) {
     }
 
     @Override

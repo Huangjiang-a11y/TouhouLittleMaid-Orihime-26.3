@@ -27,7 +27,6 @@
     "accessor.FishingHookAccessor",
     "accessor.ItemStackRenderStateAccessor",
     "accessor.LivingEntityAccessor",
-    "accessor.RangeSelectItemModelPropertiesAccessor",
     "accessor.TextureAtlasAccessor"
   ],
   "client": [

@@ -23,9 +23,9 @@ public interface InitItems {
 
     // 生物蛋
     Item MAID_SPAWN_EGG = register("maid_spawn_egg", id -> new SpawnEggItem(
-            new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).spawnEgg(EntityMaid.TYPE)));
+            new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).spawns(EntityMaid.TYPE)));
     Item FAIRY_SPAWN_EGG = register("fairy_spawn_egg", id -> new SpawnEggItem(
-            new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).spawnEgg(EntityFairy.TYPE)));
+            new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).spawns(EntityFairy.TYPE)));
 
     // 女仆背包
     Item MAID_BACKPACK_SMALL = register("maid_backpack_small", ItemMaidBackpack::new);

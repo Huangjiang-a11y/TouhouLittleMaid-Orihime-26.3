@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.client.input;
 
+import net.minecraft.core.Holder;
 import com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid;
 import com.github.tartaricacid.touhoulittlemaid.ai.manager.entity.STTCallback;
 import com.github.tartaricacid.touhoulittlemaid.ai.manager.site.AvailableSites;
@@ -56,12 +57,12 @@ public class STTChatKey {
             }
             STT_CHAT_KEY.consumeClick();
             if (action == InputConstants.PRESS) {
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(InitSounds.RECORDING_START, 1f));
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(InitSounds.RECORDING_START), 1f, 1f));
                 getNearestMaid(player, STTChatKey::sttStart, true);
                 return;
             }
             if (action == InputConstants.RELEASE) {
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(InitSounds.RECORDING_END, 1f));
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(InitSounds.RECORDING_END), 1f, 1f));
                 getNearestMaid(player, STTChatKey::sttStop, false);
             }
         }

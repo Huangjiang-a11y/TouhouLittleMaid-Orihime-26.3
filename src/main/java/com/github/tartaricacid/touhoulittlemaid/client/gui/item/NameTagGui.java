@@ -55,12 +55,15 @@ public class NameTagGui extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTicks = graphics.partialTicks();
         int middleX = this.width / 2;
         int middleY = this.height / 2;
-        textField.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        textField.extractRenderState(graphics);
         for (Renderable renderable : ((ScreenAccessor) this).tlm$getRenderables()) {
-            renderable.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            renderable.extractRenderState(graphics);
         }
         if (!alwaysShow) {
             graphics.blitSprite(GuiPipeline.TEXTURED, CANCEL_SPRITE, middleX + 82, middleY - 26, 18, 18);

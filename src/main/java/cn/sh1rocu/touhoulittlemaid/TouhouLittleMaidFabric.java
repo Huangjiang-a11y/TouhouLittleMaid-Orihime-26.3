@@ -70,8 +70,8 @@ public class TouhouLittleMaidFabric implements ModInitializer {
     }
 
     private static void registerConfiguration() {
-        ConfigRegistry.INSTANCE.register(TouhouLittleMaid.MOD_ID, ModConfig.Type.COMMON, CommonConfig.init());
-        ConfigRegistry.INSTANCE.register(TouhouLittleMaid.MOD_ID, ModConfig.Type.SERVER, ServerConfig.init());
+        ConfigRegistry.INSTANCE.register(TouhouLittleMaid.MOD_ID, ModConfig.Type.STARTUP, CommonConfig.init());
+        ConfigRegistry.INSTANCE.register(TouhouLittleMaid.MOD_ID, ModConfig.Type.SYNCED, ServerConfig.init());
     }
 
     private void subscribeEvents() {

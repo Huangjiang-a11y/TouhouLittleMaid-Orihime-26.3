@@ -5,13 +5,10 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.PathFinder;
-import net.minecraft.world.level.pathfinder.PathType;
 
 public class MaidPathNavigation extends GroundPathNavigation {
     public MaidPathNavigation(Mob mob, Level level) {
         super(mob, level);
-        // 女仆不走可可作物（会踩坏），保持与上游一致
-        this.mob.setPathfindingMalus(PathType.COCOA, -1.0F);
     }
 
     @Override

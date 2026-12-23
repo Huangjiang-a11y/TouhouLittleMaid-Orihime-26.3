@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.client.resource.listener;
 
+import com.github.tartaricacid.touhoulittlemaid.util.MathUtil;
 import com.google.common.collect.Lists;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -50,8 +51,8 @@ public class EmojiReloadListener implements ResourceManagerReloadListener {
             if (matcher.matches()) {
                 int width = Integer.parseInt(matcher.group(1));
                 int height = Integer.parseInt(matcher.group(2));
-                width = Mth.clamp(width, MIN_SIZE, MAX_SIZE);
-                height = Mth.clamp(height, MIN_SIZE, MAX_SIZE);
+                width = MathUtil.clamp(width, MIN_SIZE, MAX_SIZE);
+                height = MathUtil.clamp(height, MIN_SIZE, MAX_SIZE);
                 return new EmojiResource(res, format, width, height);
             } else {
                 // 默认大小 24x24

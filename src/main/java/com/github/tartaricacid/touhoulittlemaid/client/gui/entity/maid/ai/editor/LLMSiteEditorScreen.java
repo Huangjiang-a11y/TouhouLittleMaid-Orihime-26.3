@@ -157,7 +157,10 @@ public class LLMSiteEditorScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTick = graphics.partialTicks();
         graphics.fillGradient(0, 0, this.width, this.height, 0xc0101010, 0xc0101010);
 
         // 居中标题
@@ -169,7 +172,7 @@ public class LLMSiteEditorScreen extends Screen {
         this.renderInputField(graphics, this.secretInput, mouseX, mouseY, partialTick);
 
         this.renderModelArea(graphics, mouseX, mouseY, partialTick);
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
 
         // 提示显示 2 秒
         if (System.currentTimeMillis() - this.tipTimestamp < 2000) {
@@ -187,7 +190,7 @@ public class LLMSiteEditorScreen extends Screen {
 
         graphics.text(this.font, box.getMessage(), x + 2, y - 10, LABEL_COLOR, false);
         graphics.fill(x, y, x + width, y + height, 0xAA111111);
-        box.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        box.extractRenderState(graphics);
     }
 
     private void renderModelArea(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
@@ -214,7 +217,7 @@ public class LLMSiteEditorScreen extends Screen {
             if (row.nameBox != null) {
                 int rowLeft = (int) this.modelArea.x;
                 graphics.fill(rowLeft, rowY - 4, rowLeft + row.nameBox.getInnerWidth(), rowY + 20 - 4, 0xAA111111);
-                row.nameBox.extractRenderState(graphics, mouseX, mouseY, partialTick);
+                row.nameBox.extractRenderState(graphics);
             }
         }
         graphics.disableScissor();

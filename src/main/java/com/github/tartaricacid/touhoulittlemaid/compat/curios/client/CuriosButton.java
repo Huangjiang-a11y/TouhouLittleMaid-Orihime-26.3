@@ -28,7 +28,10 @@ public class CuriosButton extends Button implements ITooltipButton {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float a = graphics.partialTicks();
         this.renderTexture(graphics, TEXTURE, this.getX(), this.getY(),
                 108, this.vStart, 0, this.getWidth(), this.getHeight(),
                 256, 256);
@@ -49,7 +52,7 @@ public class CuriosButton extends Button implements ITooltipButton {
         int i = vOffset;
         if (!this.isActive()) {
             i = vOffset + yDiff * 2;
-        } else if (this.isHoveredOrFocused()) {
+        } else if ((this.isHovered() || this.isFocused())) {
             i = vOffset + yDiff;
         }
 

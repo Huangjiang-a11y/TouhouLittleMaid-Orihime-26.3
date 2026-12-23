@@ -45,8 +45,11 @@ public class BeaconEffectButton extends TouhouStateSwitchButton {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTicks = graphics.partialTicks();
+        super.extractWidgetRenderState(graphics);
         graphics.blitSprite(GuiPipeline.TEXTURED, this.sprite, this.getX() + 2, this.getY() + 2, 18, 18);
     }
 

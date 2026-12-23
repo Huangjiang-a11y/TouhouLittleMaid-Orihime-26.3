@@ -171,9 +171,12 @@ public class HistoryAIChatScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTicks = graphics.partialTicks();
         graphics.fillGradient(0, 0, this.width, this.height, 0xc0101010, 0xc0101010);
-        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        super.extractRenderState(graphics);
         graphics.centeredText(font, HISTORY_TITLE, posX + 210, 8, 0xFFFFFFFF);
 
         this.renderSummaryPanel(graphics);
@@ -189,7 +192,7 @@ public class HistoryAIChatScreen extends Screen {
             graphics.pose().pushMatrix();
             graphics.pose().translate(0f, (float) scroll);
             for (Renderable renderable : this.historyWidgets) {
-                renderable.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+                renderable.extractRenderState(graphics);
             }
             graphics.pose().popMatrix();
             graphics.disableScissor();

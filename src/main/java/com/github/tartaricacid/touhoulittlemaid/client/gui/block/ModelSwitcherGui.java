@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.client.gui.block;
 
+import com.github.tartaricacid.touhoulittlemaid.client.util.PreviewRenderStateCache;
 import cn.sh1rocu.touhoulittlemaid.mixin.accessor.ScreenAccessor;
 import com.github.tartaricacid.touhoulittlemaid.blockentity.BlockEntityModelSwitcher;
 import com.github.tartaricacid.touhoulittlemaid.client.gui.widget.button.DirectButton;
@@ -161,7 +162,10 @@ public class ModelSwitcherGui extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int pMouseX = graphics.mouseX();
+        int pMouseY = graphics.mouseY();
+        float pPartialTick = graphics.partialTicks();
         if (this.maid == null) {
             return;
         }
@@ -173,7 +177,7 @@ public class ModelSwitcherGui extends Screen {
         }
         graphics.centeredText(font, String.format("%d/%d", page + 1, (infoList.size() - 1) / maxRow + 1), leftPos + 193, topPos + 12, 0xFFffffff);
         if (this.description != null) {
-            InventoryScreen.extractEntityInInventoryFollowsMouse(
+            PreviewRenderStateCache.extractEntityInInventoryFollowsMouse(
                     graphics,
                     leftPos + 9,
                     topPos + 8,
@@ -184,10 +188,10 @@ public class ModelSwitcherGui extends Screen {
                     leftPos + 45,
                     topPos + 45,
                     maid);
-            this.description.extractRenderState(graphics, pMouseX, pMouseY, pPartialTick);
+            this.description.extractRenderState(graphics);
         }
         for (Renderable renderable : ((ScreenAccessor) this).tlm$getRenderables()) {
-            renderable.extractRenderState(graphics, pMouseX, pMouseY, pPartialTick);
+            renderable.extractRenderState(graphics);
         }
         this.renderListButtonName(graphics);
     }

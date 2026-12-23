@@ -128,7 +128,7 @@
 //
 //    @Override
 //    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-//        super.extractBackground(graphics, mouseX, mouseY, a);
+//        super.extractBackground(graphics);
 //
 //        // 护甲、主手、副手背景
 //        GuiTools.guiBlit(graphics, CURIOS_BG, leftPos + 85, topPos + 36, 0, 0, 57, 58);

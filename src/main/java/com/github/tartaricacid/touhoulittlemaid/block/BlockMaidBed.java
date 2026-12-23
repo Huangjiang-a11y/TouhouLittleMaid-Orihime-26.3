@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.block;
 
+import net.minecraft.world.level.material.MapColor;
 import cn.sh1rocu.touhoulittlemaid.api.extension.IBedBlock;
 import com.github.tartaricacid.touhoulittlemaid.blockentity.BlockEntityMaidBed;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
@@ -52,7 +53,7 @@ public class BlockMaidBed extends HorizontalDirectionalBlock implements EntityBl
 
     public BlockMaidBed(Identifier id, DyeColor color) {
         super(BlockBehaviour.Properties.of()
-                .mapColor(color)
+                .mapColor(MapColor.DYE_TO_DEFAULT_COLOR.pick(color))
                 .setId(ResourceKey.create(Registries.BLOCK, id))
                 .sound(BlockSoundSets.WOOD)
                 .strength(0.2F)

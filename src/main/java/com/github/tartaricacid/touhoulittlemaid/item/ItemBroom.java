@@ -64,7 +64,7 @@ public class ItemBroom extends Item {
             }
             world.addFreshEntity(broom);
             world.playSound(null, broom.getX(), broom.getY(), broom.getZ(),
-                    SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.75F, 0.8F);
+                    SoundEvents.WOOL.placeSound().orElseThrow().value(), SoundSource.BLOCKS, 0.75F, 0.8F);
         }
 
         stack.shrink(1);

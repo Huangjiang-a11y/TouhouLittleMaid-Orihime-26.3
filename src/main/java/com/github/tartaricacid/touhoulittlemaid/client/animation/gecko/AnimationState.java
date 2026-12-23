@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.client.animation.gecko;
 
+import com.github.tartaricacid.touhoulittlemaid.util.MathUtil;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.github.tartaricacid.touhoulittlemaid.geckolib3.core.builder.LoopType;
 import com.github.tartaricacid.touhoulittlemaid.geckolib3.core.event.AnimationEvent;
@@ -16,7 +17,7 @@ public class AnimationState {
     public AnimationState(String animationName, LoopType loopType, int priority, BiPredicate<EntityMaid, AnimationEvent<?>> predicate) {
         this.animationName = animationName;
         this.loopType = loopType;
-        this.priority = Mth.clamp(priority, Priority.HIGHEST, Priority.LOWEST);
+        this.priority = MathUtil.clamp(priority, Priority.HIGHEST, Priority.LOWEST);
         this.predicate = predicate;
     }
 

@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.entity.ai.navigation;
 
+import net.minecraft.world.level.block.CocoaBlock;
 import cn.sh1rocu.touhoulittlemaid.util.neoforge.CommonHooks;
 import com.github.tartaricacid.touhoulittlemaid.datagen.tag.TagBlock;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
@@ -85,10 +86,10 @@ public class MaidNodeEvaluator extends WalkNodeEvaluator {
                 case OPEN, WATER, LAVA, WALKABLE -> PathType.OPEN;
                 case FIRE -> PathType.FIRE;
                 case DAMAGING -> PathType.DAMAGING;
-                case STICKY_HONEY -> PathType.STICKY_HONEY;
+                case STICKY -> PathType.STICKY;
                 case POWDER_SNOW -> PathType.ON_TOP_OF_POWDER_SNOW;
                 case DAMAGE_CAUTIOUS -> PathType.DAMAGE_CAUTIOUS;
-                case TRAPDOOR -> PathType.ON_TOP_OF_TRAPDOOR;
+                case DROP_DOWN -> PathType.ON_TOP_OF_DROP_DOWN;
                 default -> checkNeighbourBlocks(context, x, y, z, PathType.WALKABLE);
             };
         } else {
@@ -104,6 +105,10 @@ public class MaidNodeEvaluator extends WalkNodeEvaluator {
         }
 
         BlockState blockState = context.getBlockState(pos);
+        // 可可作物会被踩坏，女仆不走可可作物（26.4 移除了 PathType.COCOA 与 setPathfindingMalus 对应入口）
+        if (blockState.getBlock() instanceof CocoaBlock) {
+            return PathType.BLOCKED;
+        }
         // 先检查方块是否在黑名单中
         if (blockState.is(TagBlock.MAID_AVOID_BLOCK)) {
             return PathType.DAMAGING;

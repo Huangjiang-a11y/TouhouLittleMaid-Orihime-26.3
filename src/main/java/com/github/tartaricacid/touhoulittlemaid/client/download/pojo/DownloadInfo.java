@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.client.download.pojo;
 
+import com.github.tartaricacid.touhoulittlemaid.util.MathUtil;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.gson.annotations.Expose;
@@ -205,7 +206,7 @@ public class DownloadInfo implements ProgressListener {
         MAID, CHAIR, SOUND;
 
         public static TypeEnum getTypeByIndex(int index) {
-            return TypeEnum.values()[Mth.clamp(index, 0, TypeEnum.values().length)];
+            return TypeEnum.values()[MathUtil.clamp(index, 0, TypeEnum.values().length)];
         }
 
         public String getName() {

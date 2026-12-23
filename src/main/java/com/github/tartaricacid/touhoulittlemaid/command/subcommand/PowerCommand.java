@@ -33,7 +33,7 @@ public final class PowerCommand {
         LiteralArgumentBuilder<CommandSourceStack> pack = Commands.literal(POWER_NAME);
         RequiredArgumentBuilder<CommandSourceStack, EntitySelector> targets = Commands.argument(TARGETS_NAME, EntityArgument.players());
         RequiredArgumentBuilder<CommandSourceStack, Float> count = Commands.argument(COUNT_NAME, FloatArgumentType.floatArg(0, PowerAttachment.MAX_POWER));
-        RequiredArgumentBuilder<CommandSourceStack, String> handleType = Commands.argument(HANDLE_NAME, HandleTypeArgument.type());
+        RequiredArgumentBuilder<CommandSourceStack, String> handleType = Commands.argument(HANDLE_NAME, HandleTypeArgument.argument());
 
         pack.then(Commands.literal(GET_NAME).then(targets.executes(PowerCommand::getPower)));
         pack.then(handleType.then(targets.then(count.executes(PowerCommand::handlePower))));

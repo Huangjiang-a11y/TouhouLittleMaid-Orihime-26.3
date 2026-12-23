@@ -78,7 +78,7 @@ public final class PreviewRenderStateCache {
      */
     public static void drawFollowsMouse(GuiGraphicsExtractor graphics,
                                         int x1, int y1, int x2, int y2,
-                                        int scale, float yOffset,
+                                        float scale, float yOffset,
                                         float mouseX, float mouseY,
                                         EntityRenderState state) {
         float centerX = (float) (x1 + x2) / 2.0F;
@@ -105,6 +105,45 @@ public final class PreviewRenderStateCache {
 
         Vector3f translation = new Vector3f(0.0F, state.boundingBoxHeight / 2.0F + yOffset, 0.0F);
         graphics.entity(state, (float) scale, translation, zRot, xRot, x1, y1, x2, y2);
+    }
+
+
+    /**
+     * 等价于 26.3 的 {@code InventoryScreen#extractEntityInInventoryFollowsMouse}：
+     * 26.4 原生实现改为直接读取 {@code graphics.mouseX()/mouseY()}，这里保留调用方显式传入的
+     * 鼠标坐标，以维持各界面原有的固定预览朝向。Gecko 模型渲染数据活不过一帧，所以每次现取状态。
+     */
+    public static void extractEntityInInventoryFollowsMouse(GuiGraphicsExtractor graphics,
+                                                            int x1, int y1, int x2, int y2,
+                                                            float scale, float yOffset,
+                                                            float mouseX, float mouseY,
+                                                            net.minecraft.world.entity.Entity entity) {
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        EntityRenderState state = mc.getEntityRenderDispatcher().extractEntity(entity, 1.0F);
+        state.shadowPieces.clear();
+        state.outlineColor = 0;
+        if (state instanceof LivingEntityRenderState living) {
+            living.boundingBoxWidth /= living.scale;
+            living.boundingBoxHeight /= living.scale;
+            living.eyeHeight /= living.scale;
+            living.scale = 1.0F;
+        }
+        com.github.tartaricacid.touhoulittlemaid.geckolib3.geo.RenderContextManager.setRenderingInInventory(true);
+        try {
+            drawFollowsMouse(graphics, x1, y1, x2, y2, scale, yOffset, mouseX, mouseY, state);
+        } finally {
+            com.github.tartaricacid.touhoulittlemaid.geckolib3.geo.RenderContextManager.setRenderingInInventory(false);
+        }
+        if (entity instanceof com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid maid) {
+            var animatable = maid.getAttached(com.github.tartaricacid.touhoulittlemaid.client.entity.GeckoMaidEntity.TYPE);
+            if (animatable != null && animatable.getLastUpdateTask() != null) {
+                animatable.getLastUpdateTask().start();
+            }
+        } else if (entity instanceof com.github.tartaricacid.touhoulittlemaid.entity.item.EntityChair chair) {
+            if (chair.getAnimatableEntity().getLastUpdateTask() != null) {
+                chair.getAnimatableEntity().getLastUpdateTask().start();
+            }
+        }
     }
 
     public static void clear() {

@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.client.gui.entity.maid.ai.settings;
 
+import cn.sh1rocu.touhoulittlemaid.mixin.accessor.ScreenAccessor;
 import com.github.tartaricacid.touhoulittlemaid.ai.manager.site.AvailableSites;
 import com.github.tartaricacid.touhoulittlemaid.ai.service.llm.LLMSite;
 import com.github.tartaricacid.touhoulittlemaid.ai.service.stt.STTApiType;
@@ -204,7 +205,7 @@ public abstract class AIChatSettingsHubScreen extends Screen {
     }
 
     private int addSiteSideButtons(int sideY) {
-        this.addRenderableOnly(new SideGroupWidget(this.startX, sideY, SITE_NAME));
+        ((ScreenAccessor) this).tlm$getRenderables().add(new SideGroupWidget(this.startX, sideY, SITE_NAME));
 
         sideY += 20;
         this.addRenderableWidget(new SideButton(Type.LLM_SITE, this.startX, sideY, SITE_LLM_NAME, b -> this.switchTo(Type.LLM_SITE)));
@@ -217,7 +218,7 @@ public abstract class AIChatSettingsHubScreen extends Screen {
 
     private void addSTTSideButtons(int sideY) {
         sideY += 30;
-        this.addRenderableOnly(new SideGroupWidget(this.startX, sideY, STT_NAME));
+        ((ScreenAccessor) this).tlm$getRenderables().add(new SideGroupWidget(this.startX, sideY, STT_NAME));
 
         sideY += 20;
         this.addRenderableWidget(new SideButton(Type.STT_CONFIG, this.startX, sideY, STT_CONFIG_NAME, b -> this.switchTo(Type.STT_CONFIG)));

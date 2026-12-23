@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.blockentity;
 
+import com.github.tartaricacid.touhoulittlemaid.util.MathUtil;
 import com.github.tartaricacid.touhoulittlemaid.config.subconfig.MiscConfig;
 import com.github.tartaricacid.touhoulittlemaid.entity.item.EntityPowerPoint;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
@@ -157,7 +158,7 @@ public class BlockEntityMaidBeacon extends BlockEntityBase {
         }
 
         public static BeaconEffect getEffectByIndex(int index) {
-            return values()[Mth.clamp(0, index, values().length - 1)];
+            return values()[MathUtil.clamp(index, 0, values().length - 1)];
         }
 
         public Holder<MobEffect> getEffect() {

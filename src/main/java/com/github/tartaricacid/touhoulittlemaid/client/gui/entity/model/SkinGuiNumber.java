@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.client.gui.entity.model;
 
+import com.github.tartaricacid.touhoulittlemaid.util.MathUtil;
 import com.github.tartaricacid.touhoulittlemaid.client.resource.pojo.CustomModelPack;
 import com.github.tartaricacid.touhoulittlemaid.client.resource.pojo.IModelInfo;
 import net.minecraft.util.Mth;
@@ -22,7 +23,7 @@ public class SkinGuiNumber<T extends IModelInfo> {
     }
 
     public int getModelSize(int packIndex) {
-        packIndex = Mth.clamp(packIndex, 0, this.modelPackList.size() - 1);
+        packIndex = MathUtil.clamp(packIndex, 0, this.modelPackList.size() - 1);
         return this.modelPackList.get(packIndex).getModelList().size();
     }
 
@@ -43,7 +44,7 @@ public class SkinGuiNumber<T extends IModelInfo> {
     }
 
     public int tabToPackIndex(int tabIndex, int pageIndex) {
-        return Mth.clamp(pageIndex * PACK_INTERVAL + tabIndex, 0, getPackSize() - 1);
+        return MathUtil.clamp(pageIndex * PACK_INTERVAL + tabIndex, 0, getPackSize() - 1);
     }
 
     public int modelFromIndex(int rowIndex) {
@@ -65,6 +66,6 @@ public class SkinGuiNumber<T extends IModelInfo> {
     }
 
     public float getCurrentScroll(int packIndex, int rowIndex) {
-        return Mth.clamp((float) (rowIndex * (1.0 / ((getModelSize(packIndex) - 1) / MODEL_PER_ROW - 4))), 0, 1);
+        return MathUtil.clamp((float) (rowIndex * (1.0 / ((getModelSize(packIndex) - 1) / MODEL_PER_ROW - 4))), 0, 1);
     }
 }

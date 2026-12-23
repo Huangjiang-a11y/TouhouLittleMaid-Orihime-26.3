@@ -43,7 +43,7 @@ public class ModelSwitcherModelGui extends AbstractModelGui<EntityMaid, MaidMode
         float renderItemScale = CustomPackLoader.MAID_MODELS.getModelRenderItemScale(entity.getModelId());
         int centerX = (middleX - 256 / 2) / 2;
         int yOffset = (int) (45 * (renderItemScale - 1));
-        InventoryScreen.extractEntityInInventoryFollowsMouse(
+        PreviewRenderStateCache.extractEntityInInventoryFollowsMouse(
                 graphics,
                 centerX - 100,
                 middleY - 100,
@@ -143,7 +143,7 @@ public class ModelSwitcherModelGui extends AbstractModelGui<EntityMaid, MaidMode
                 .map(MaidModelInfo::isGeckoModel).orElse(false);
         if (gecko) {
             // Gecko 的渲染数据在 submit 里画完就 close，活不过一帧，只能每帧重新提取
-            InventoryScreen.extractEntityInInventoryFollowsMouse(
+            PreviewRenderStateCache.extractEntityInInventoryFollowsMouse(
                     graphics, x1, y1, x2, y2, scale, yOffset, mouseX, mouseY, maid);
             return;
         }

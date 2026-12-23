@@ -43,19 +43,19 @@ public final class InitEntitiesRender {
         registerEntity(EntityTypes.MAGMA_CUBE, EntityMarisaYukkuriSlimeRender::new);
         registerEntity(EntityTypes.EXPERIENCE_ORB, ReplaceExperienceOrbRenderer::new);
 
-        BlockregisterEntity(InitBlocks.ALTAR_BE, AltarRenderer::new);
-        BlockregisterEntity(InitBlocks.STATUE_BE, StatueRenderer::new);
-        BlockregisterEntity(InitBlocks.GARAGE_KIT_BE, GarageKitRenderer::new);
-        BlockregisterEntity(InitBlocks.GOMOKU_BE, GomokuRenderer::new);
-        BlockregisterEntity(InitBlocks.CCHESS_BE, CChessRenderer::new);
-        BlockregisterEntity(InitBlocks.WCHESS_BE, WChessRenderer::new);
-        BlockregisterEntity(InitBlocks.KEYBOARD_BE, KeyboardRenderer::new);
-        BlockregisterEntity(InitBlocks.BOOKSHELF_BE, BookshelfRenderer::new);
-        BlockregisterEntity(InitBlocks.COMPUTER_BE, ComputerRenderer::new);
-        BlockregisterEntity(InitBlocks.SHRINE_BE, ShrineRenderer::new);
-        BlockregisterEntity(InitBlocks.PICNIC_MAT_BE, PicnicMatRender::new);
-        BlockregisterEntity(InitBlocks.MAID_BED_BE, MaidBedRenderer::new);
-        BlockregisterEntity(InitBlocks.SNACK_CABINET_BE, SnackCabinetRenderer::new);
+        registerBlockEntity(InitBlocks.ALTAR_BE, AltarRenderer::new);
+        registerBlockEntity(InitBlocks.STATUE_BE, StatueRenderer::new);
+        registerBlockEntity(InitBlocks.GARAGE_KIT_BE, GarageKitRenderer::new);
+        registerBlockEntity(InitBlocks.GOMOKU_BE, GomokuRenderer::new);
+        registerBlockEntity(InitBlocks.CCHESS_BE, CChessRenderer::new);
+        registerBlockEntity(InitBlocks.WCHESS_BE, WChessRenderer::new);
+        registerBlockEntity(InitBlocks.KEYBOARD_BE, KeyboardRenderer::new);
+        registerBlockEntity(InitBlocks.BOOKSHELF_BE, BookshelfRenderer::new);
+        registerBlockEntity(InitBlocks.COMPUTER_BE, ComputerRenderer::new);
+        registerBlockEntity(InitBlocks.SHRINE_BE, ShrineRenderer::new);
+        registerBlockEntity(InitBlocks.PICNIC_MAT_BE, PicnicMatRender::new);
+        registerBlockEntity(InitBlocks.MAID_BED_BE, MaidBedRenderer::new);
+        registerBlockEntity(InitBlocks.SNACK_CABINET_BE, SnackCabinetRenderer::new);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

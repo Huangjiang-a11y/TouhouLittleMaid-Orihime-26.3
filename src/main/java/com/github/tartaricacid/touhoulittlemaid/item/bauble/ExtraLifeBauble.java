@@ -21,7 +21,7 @@ public class ExtraLifeBauble implements IMaidBauble {
             maid.hurtAndBreak(baubleItem, 1);
             maid.setHealth(maid.getMaxHealth());
             NetworkHandler.sendToNearby(maid, new SpawnParticlePackage(maid.getId(), HEART));
-            maid.playSound(SoundEvents.GLASS_BREAK, 1.0f, 1.0f);
+            maid.playSound(SoundEvents.GLASS.breakSound().orElseThrow().value(), 1.0f, 1.0f);
             if (maid.getOwner() instanceof ServerPlayer serverPlayer) {
                 InitTrigger.MAID_EVENT.trigger(serverPlayer, TriggerType.USE_UNDEAD_BAUBLE);
             }

@@ -202,7 +202,7 @@ public class MaidItemManager {
                 Block.popResource(level, pos, remindItemStack);
             }
         });
-        state.spawnAfterBreak(serverLevel, pos, tool, true);
+        state.spawnAfterBreak(serverLevel, pos, tool, true, maid);
     }
 
     /**

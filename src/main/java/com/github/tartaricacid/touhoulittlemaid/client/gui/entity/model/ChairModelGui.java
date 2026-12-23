@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.client.gui.entity.model;
 
+import com.github.tartaricacid.touhoulittlemaid.client.util.PreviewRenderStateCache;
 import com.github.tartaricacid.touhoulittlemaid.client.gui.entity.detail.ChairModelDetailsGui;
 import com.github.tartaricacid.touhoulittlemaid.client.resource.loader.CustomPackLoader;
 import com.github.tartaricacid.touhoulittlemaid.client.resource.pojo.ChairModelInfo;
@@ -32,7 +33,7 @@ public class ChairModelGui extends AbstractModelGui<EntityChair, ChairModelInfo>
         float renderItemScale = CustomPackLoader.CHAIR_MODELS.getModelRenderItemScale(entity.getModelId());
         int centerX = (middleX - 256 / 2) / 2;
         int centerY = middleY + 80;
-        InventoryScreen.extractEntityInInventoryFollowsMouse(
+        PreviewRenderStateCache.extractEntityInInventoryFollowsMouse(
                 graphics,
                 centerX - 68,
                 centerY - 100,
@@ -106,7 +107,7 @@ public class ChairModelGui extends AbstractModelGui<EntityChair, ChairModelInfo>
         EntityChair chair = EntityCacheUtil.getChair(world, EntitySpawnReason.COMMAND);
 
         chair.setModelId(modelItem.getModelId().toString());
-        InventoryScreen.extractEntityInInventoryFollowsMouse(
+        PreviewRenderStateCache.extractEntityInInventoryFollowsMouse(
                 graphics,
                 posX - 18,
                 posY - 30,

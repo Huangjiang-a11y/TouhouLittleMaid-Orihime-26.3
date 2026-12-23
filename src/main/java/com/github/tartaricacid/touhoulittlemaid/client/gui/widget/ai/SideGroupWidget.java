@@ -21,7 +21,10 @@ public class SideGroupWidget implements Renderable {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTick = graphics.partialTicks();
         graphics.fillGradient(this.x, this.y, this.x + this.width, this.y + this.height, 0xbf_090909, 0xbf_090909);
         graphics.centeredText(Minecraft.getInstance().font, this.text, this.x + this.width / 2, this.y + (this.height - 8) / 2, 0xFFF3EFE0);
     }

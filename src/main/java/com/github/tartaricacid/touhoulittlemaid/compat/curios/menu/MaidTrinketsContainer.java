@@ -115,7 +115,7 @@ public class MaidTrinketsContainer extends MaidMainContainer {
         private final int index;
 
         public TrinketSlot(EntityMaid maid, TrinketInventory inventory, int index, int x, int y) {
-            super(inventory, index, x, y);
+            super(inventory, index, x, y, Slot.Section.EQUIPMENT);
             this.maid = maid;
             this.inventory = inventory;
             this.index = index;

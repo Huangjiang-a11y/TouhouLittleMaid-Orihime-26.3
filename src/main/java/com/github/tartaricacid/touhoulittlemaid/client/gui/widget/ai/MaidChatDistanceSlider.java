@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.client.gui.widget.ai;
 
+import com.github.tartaricacid.touhoulittlemaid.util.MathUtil;
 import com.github.tartaricacid.touhoulittlemaid.client.gui.entity.maid.ai.settings.AIChatSettingsHubScreen.SharedState;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.network.chat.Component;
@@ -15,7 +16,7 @@ public class MaidChatDistanceSlider extends AbstractSliderButton {
     }
 
     private static double toSliderValueStatic(int distance) {
-        int clamped = Mth.clamp(distance, 1, 80);
+        int clamped = MathUtil.clamp(distance, 1, 80);
         return (double) (clamped - 1) / (80 - 1);
     }
 

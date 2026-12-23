@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.util;
 
+import com.github.tartaricacid.touhoulittlemaid.util.MathUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -33,7 +34,7 @@ public final class TipsHelper {
         int size = split.size();
 
         if (size == 1) {
-            int textWidth = Mth.clamp(font.width(text) + 26, 40, 150);
+            int textWidth = MathUtil.clamp(font.width(text) + 26, 40, 150);
             blitButton(graphics, xOffset, yOffset, 0, 128, 10, 20);
             int times = (textWidth - 20) / 20;
             int startX = xOffset + 10;

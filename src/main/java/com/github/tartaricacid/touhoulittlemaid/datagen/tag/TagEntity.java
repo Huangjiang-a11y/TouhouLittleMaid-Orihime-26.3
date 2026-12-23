@@ -63,7 +63,7 @@ public class TagEntity extends FabricTagsProvider.EntityTypeTagsProvider {
     public void addTags(HolderLookup.@NonNull Provider lookupProvider) {
         builder(EntityTypeTags.IMPACT_PROJECTILES).add(entityKey(InitEntities.DANMAKU));
         builder(EntityTypeTags.POWDER_SNOW_WALKABLE_MOBS).add(entityKey(InitEntities.FAIRY));
-        builder(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES).add(entityKey(InitEntities.FAIRY));
+        builder(EntityTypeTags.IMMUNE_TO_FREEZING).add(entityKey(InitEntities.FAIRY));
         builder(EntityTypeTags.FALL_DAMAGE_IMMUNE).add(entityKey(InitEntities.FAIRY));
 
         builder(MAID_FAIRY_ATTACK_GOAL).add(entityKey(EntityTypeUtil.ironGolem()));

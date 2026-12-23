@@ -29,7 +29,10 @@ public class BaubleButton extends Button implements ITooltipButton {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTicks = guiGraphics.partialTicks();
         this.renderTexture(guiGraphics, BAUBLE_BUTTON, this.getX(), this.getY(),
                 this.uStart, this.vStart, 0, this.getWidth(), this.getHeight(),
                 256, 256);
@@ -50,7 +53,7 @@ public class BaubleButton extends Button implements ITooltipButton {
         int i = vOffset;
         if (!this.isActive()) {
             i = vOffset + yDiff * 2;
-        } else if (this.isHoveredOrFocused()) {
+        } else if ((this.isHovered() || this.isFocused())) {
             i = vOffset + yDiff;
         }
 

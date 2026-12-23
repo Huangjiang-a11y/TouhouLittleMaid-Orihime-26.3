@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.client.gui.entity.model;
 
+import com.github.tartaricacid.touhoulittlemaid.util.MathUtil;
 import cn.sh1rocu.touhoulittlemaid.mixin.accessor.ScreenAccessor;
 import com.github.tartaricacid.touhoulittlemaid.util.IdentifierUtil;
 import com.github.tartaricacid.touhoulittlemaid.client.gui.widget.button.ImageButtonWithId;
@@ -73,9 +74,9 @@ public abstract class AbstractModelGui<T extends LivingEntity, E extends IModelI
         this.modelPackList = listPack;
         this.guiNumber = new SkinGuiNumber<>(modelPackList);
 
-        setPageIndex(Mth.clamp(getPageIndex(), 0, guiNumber.getPageSize() - 1));
-        setPackIndex(Mth.clamp(getPackIndex(), 0, guiNumber.getPackSize() - 1));
-        setRowIndex(Mth.clamp(getRowIndex(), 0, guiNumber.getRowSize(getPackIndex())));
+        setPageIndex(MathUtil.clamp(getPageIndex(), 0, guiNumber.getPageSize() - 1));
+        setPackIndex(MathUtil.clamp(getPackIndex(), 0, guiNumber.getPackSize() - 1));
+        setRowIndex(MathUtil.clamp(getRowIndex(), 0, guiNumber.getRowSize(getPackIndex())));
 
         // 初始化所有模型列表（仅初始化一次）
         this.allModelsList = Lists.newArrayList();
@@ -224,7 +225,7 @@ public abstract class AbstractModelGui<T extends LivingEntity, E extends IModelI
     private void addScrollButton(int startX, int startY) {
         TouhouImageButton upButton = new TouhouImageButton(startX - 256 / 2 + 253, startY - 73, 14,
                 10, 24, 15, 10, SIDE, b -> {
-            int row = Mth.clamp(getRowIndex() - 1, 0, getDisplayRowSize());
+            int row = MathUtil.clamp(getRowIndex() - 1, 0, getDisplayRowSize());
             if (row != getRowIndex()) {
                 setRowIndex(row);
                 this.init();
@@ -232,7 +233,7 @@ public abstract class AbstractModelGui<T extends LivingEntity, E extends IModelI
         });
         Button downButton = new TouhouImageButton(startX - 256 / 2 + 253, startY - 73 + 156, 14,
                 10, 38, 15, 10, SIDE, b -> {
-            int row = Mth.clamp(getRowIndex() + 1, 0, getDisplayRowSize());
+            int row = MathUtil.clamp(getRowIndex() + 1, 0, getDisplayRowSize());
             if (row != getRowIndex()) {
                 setRowIndex(row);
                 this.init();
@@ -255,13 +256,13 @@ public abstract class AbstractModelGui<T extends LivingEntity, E extends IModelI
     private void addPageButton(int startX, int startY) {
         Button prePage = Button.builder(Component.literal("<"), b -> {
             setRowIndex(0);
-            setPageIndex(Mth.clamp(getPageIndex() - 1, 0, guiNumber.getPageSize() - 1));
+            setPageIndex(MathUtil.clamp(getPageIndex() - 1, 0, guiNumber.getPageSize() - 1));
             setPackIndex(guiNumber.tabToPackIndex(0, getPageIndex()));
             this.init();
         }).pos(startX - 119, startY - 101).size(20, 20).build();
         Button nextPage = Button.builder(Component.literal(">"), b -> {
             setRowIndex(0);
-            setPageIndex(Mth.clamp(getPageIndex() + 1, 0, guiNumber.getPageSize() - 1));
+            setPageIndex(MathUtil.clamp(getPageIndex() + 1, 0, guiNumber.getPageSize() - 1));
             setPackIndex(guiNumber.tabToPackIndex(0, getPageIndex()));
             this.init();
         }).pos(startX + 99, startY - 101).size(20, 20).build();
@@ -324,8 +325,11 @@ public abstract class AbstractModelGui<T extends LivingEntity, E extends IModelI
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTicks = graphics.partialTicks();
+        super.extractRenderState(graphics);
         // 中心点
         int middleX = this.width / 2 + 50;
         int middleY = this.height / 2;
@@ -355,7 +359,7 @@ public abstract class AbstractModelGui<T extends LivingEntity, E extends IModelI
 
     private void drawButton(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         for (Renderable button : ((ScreenAccessor) this).tlm$getRenderables()) {
-            button.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            button.extractRenderState(graphics);
         }
     }
 
@@ -476,7 +480,7 @@ public abstract class AbstractModelGui<T extends LivingEntity, E extends IModelI
         List<FormattedText> packSplitName = font.getSplitter().splitLines(packName, (middleX - 256 / 2) - 20, Style.EMPTY);
         for (FormattedText properties : packSplitName) {
             offsetY += 10;
-            graphics.centeredText(font, properties.getString(), sideMiddleX, middleY + offsetY, 0xFFffffff);
+            graphics.centeredText(font, properties.getString(Integer.MAX_VALUE), sideMiddleX, middleY + offsetY, 0xFFffffff);
         }
 
         // 如果描述不为空，逐行绘制描述
@@ -484,7 +488,7 @@ public abstract class AbstractModelGui<T extends LivingEntity, E extends IModelI
             List<FormattedText> split = font.getSplitter().splitLines(str, (middleX - 256 / 2) - 20, Style.EMPTY);
             for (FormattedText properties : split) {
                 offsetY += 10;
-                graphics.centeredText(font, properties.getString(), sideMiddleX, middleY + offsetY, 0xFF777777);
+                graphics.centeredText(font, properties.getString(Integer.MAX_VALUE), sideMiddleX, middleY + offsetY, 0xFF777777);
             }
         }
 
@@ -622,7 +626,7 @@ public abstract class AbstractModelGui<T extends LivingEntity, E extends IModelI
             if (deltaY < 0) {
                 index = -1;
             }
-            int row = Mth.clamp(getRowIndex() - index, 0, getDisplayRowSize());
+            int row = MathUtil.clamp(getRowIndex() - index, 0, getDisplayRowSize());
             if (row != getRowIndex()) {
                 setRowIndex(row);
                 this.init();
@@ -695,8 +699,8 @@ public abstract class AbstractModelGui<T extends LivingEntity, E extends IModelI
             if (dragRange <= 0) {
                 return true;
             }
-            double progress = Mth.clamp((event.y() - scrollTop - thumbHeight / 2.0) / dragRange, 0.0, 1.0);
-            int newRow = Mth.clamp((int) Math.round(progress * totalRows), 0, totalRows);
+            double progress = MathUtil.clamp((event.y() - scrollTop - thumbHeight / 2.0) / dragRange, 0.0, 1.0);
+            int newRow = MathUtil.clamp((int) Math.round(progress * totalRows), 0, totalRows);
             if (newRow != getRowIndex()) {
                 setRowIndex(newRow);
                 this.init();
@@ -844,7 +848,7 @@ public abstract class AbstractModelGui<T extends LivingEntity, E extends IModelI
             if (maxScroll == 0) {
                 return 0;
             }
-            return Mth.clamp((float) (getRowIndex() * (1.0 / maxScroll)), 0, 1);
+            return MathUtil.clamp((float) (getRowIndex() * (1.0 / maxScroll)), 0, 1);
         } else {
             return guiNumber.getCurrentScroll(getPackIndex(), getRowIndex());
         }

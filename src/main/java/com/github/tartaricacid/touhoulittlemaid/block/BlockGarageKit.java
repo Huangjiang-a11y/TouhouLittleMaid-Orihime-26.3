@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.block;
 
+import net.minecraft.world.item.component.TypedEntityData;
 import com.github.tartaricacid.touhoulittlemaid.blockentity.BlockEntityGarageKit;
 import com.github.tartaricacid.touhoulittlemaid.client.resource.loader.CustomPackLoader;
 import com.github.tartaricacid.touhoulittlemaid.entity.data.ProfileData;
@@ -158,7 +159,7 @@ public class BlockGarageKit extends HorizontalDirectionalBlock implements Entity
         if (!(be instanceof BlockEntityGarageKit garageKit)) {
             return InteractionResult.PASS;
         }
-        EntityType<?> type = SpawnEggItem.getType(stack);
+        EntityType<?> type = TypedEntityData.getType(stack);
         if (type == null) {
             return InteractionResult.PASS;
         }

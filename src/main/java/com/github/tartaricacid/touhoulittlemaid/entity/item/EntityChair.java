@@ -1,5 +1,6 @@
 package com.github.tartaricacid.touhoulittlemaid.entity.item;
 
+import com.github.tartaricacid.touhoulittlemaid.util.MathUtil;
 import com.github.tartaricacid.touhoulittlemaid.client.entity.GeckoChairEntity;
 import com.github.tartaricacid.touhoulittlemaid.config.subconfig.ChairConfig;
 import com.github.tartaricacid.touhoulittlemaid.init.InitItems;
@@ -138,7 +139,7 @@ public class EntityChair extends AbstractEntityFromItem implements OwnableEntity
 
     @Override
     protected SoundEvent getHitSound() {
-        return SoundEvents.WOOL_BREAK;
+        return SoundEvents.WOOL.breakSound().orElseThrow().value();
     }
 
     @Override
@@ -187,7 +188,7 @@ public class EntityChair extends AbstractEntityFromItem implements OwnableEntity
     }
 
     public void setMountedHeight(float height) {
-        height = Mth.clamp(height, -0.5f, 2.5f);
+        height = MathUtil.clamp(height, -0.5f, 2.5f);
         this.entityData.set(MOUNTED_HEIGHT, height);
     }
 

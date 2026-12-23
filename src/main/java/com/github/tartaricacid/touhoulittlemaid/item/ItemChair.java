@@ -102,7 +102,7 @@ public class ItemChair extends Item {
             }
             world.addFreshEntity(chair);
             world.playSound(null, chair.getX(), chair.getY(), chair.getZ(),
-                    SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.75F, 0.8F);
+                    SoundEvents.WOOL.placeSound().orElseThrow().value(), SoundSource.BLOCKS, 0.75F, 0.8F);
         }
 
         stack.shrink(1);
