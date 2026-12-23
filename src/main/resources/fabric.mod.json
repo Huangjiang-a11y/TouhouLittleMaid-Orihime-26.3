@@ -3,7 +3,7 @@
   "id": "touhou_little_maid",
   "version": "${version}",
   "name": "Touhou Little Maid: Orihime",
-  "description": "东方小女仆（Touhou Little Maid: Orihime）的 Minecraft 26.3 非官方 Fabric 移植。实验性构建，请先备份存档；与原作者及团队无关。\n\nAn unofficial Fabric port of Touhou Little Maid: Orihime for Minecraft 26.3. Experimental; back up your saves first. Not affiliated with the original authors.",
+  "description": "东方小女仆（Touhou Little Maid: Orihime）的 Minecraft 26.4.1 非官方 Fabric 移植。实验性构建，请先备份存档；与原作者及团队无关。\n\nAn unofficial Fabric port of Touhou Little Maid: Orihime for Minecraft 26.4.1. Experimental; back up your saves first. Not affiliated with the original authors.",
   "authors": [
     "Sh1roCu"
   ],
@@ -38,7 +38,7 @@
   "accessWidener": "touhou_little_maid.classtweaker",
   "depends": {
     "fabric-api": "*",
-    "minecraft": ">=26.3",
+    "minecraft": ">=26.4",
     "forgeconfigapiport": "*"
   },
   "contributors": [

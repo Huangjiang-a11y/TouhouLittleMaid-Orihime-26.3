@@ -1,30 +1,30 @@
-# Touhou Little Maid（Orihime）· Minecraft 26.3 移植分支
+# Touhou Little Maid（Orihime）· Minecraft 26.4.1 移植分支
 
 > [!CAUTION]
 > **非官方移植 · 实验性 · 上生产线前请先备份存档**
 >
-> 本仓库是 [Sh1roCu/TouhouLittleMaid-Orihime](https://github.com/Sh1roCu/TouhouLittleMaid-Orihime)（[TartaricAcid/TouhouLittleMaid](https://github.com/TartaricAcid/TouhouLittleMaid) 的非官方 Fabric 移植）的 **26.3 社区移植分支**，与官方团队及原作者没有任何关系。
+> 本仓库是 [Sh1roCu/TouhouLittleMaid-Orihime](https://github.com/Sh1roCu/TouhouLittleMaid-Orihime)（[TartaricAcid/TouhouLittleMaid](https://github.com/TartaricAcid/TouhouLittleMaid) 的非官方 Fabric 移植）的 **26.4.1 社区移植分支**，与官方团队及原作者没有任何关系。
 >
 > - **请勿把本分支的问题反馈到上游。** 不提供任何担保，可能出现崩溃、渲染异常或存档损坏。
 > - 移植改动（版本升级、兼容剥离与回搬、编译修复）由 **AI 在人类指导下**完成，请视为实验性实现：依赖前先审计代码，并在自己的环境中实测。
 > - **禁止商业使用**：素材为 CC BY-NC-SA 4.0（见“许可”）。
 
 > [!NOTE]
-> 分支名 = Minecraft 版本，当前工作分支 **`26.3`**；基线为上游 `26.2`（`9464e48`），并已并入上游 `26.1` 分支的 26 个修复。
+> 分支名 = Minecraft 版本，当前工作分支 **`26.4`**；基线为 26.3 移植分支（`6726e1c`），并已并入上游 `26.2` 的床位占用修复（`e00c108`）。
 
 ## 移植状态
 
 | 项 | 值 |
 | --- | --- |
-| Minecraft | `26.3` |
-| Fabric Loader | `0.19.5`+ |
+| Minecraft | `26.4.1` |
+| Fabric Loader | `0.20.1`+ |
 | 依赖版本 | 见 `gradle.properties` |
 | 状态 | 实验性可用：已在 Android（FCL + MobileGlues）真机跑通，可正常进存档游玩 |
 
-构建产物由 GitHub Actions 的 `26.3-Snapshot` 工作流在每次推送后自动发布（Release 标签形如 `26.3-snapshot-<日期-时间>`），文件名与 jar 内版本号都带 git 短哈希：
+构建产物由 GitHub Actions 的 `26.4-Snapshot` 工作流在每次推送后自动发布（Release 标签形如 `26.4-snapshot-<日期-时间>`），文件名与 jar 内版本号都带 git 短哈希：
 
 ```
-touhoulittlemaid-fabric-1.0.0-26.3-<短哈希>.jar
+touhoulittlemaid-fabric-1.0.0-26.4.1-<短哈希>.jar
 ```
 
 ## 本分支做了什么（相对上游 26.x）
@@ -58,13 +58,13 @@ touhoulittlemaid-fabric-1.0.0-26.3-<短哈希>.jar
 ./gradlew build     # 产物在 build/libs/，取带 git 短哈希的那个（不要取 -sources）
 ```
 
-- 文件名与 jar 内 `fabric.mod.json` 版本都是 `1.0.0-26.3-<短哈希>`；带 `-dirty` 说明工作区有未提交改动。
+- 文件名与 jar 内 `fabric.mod.json` 版本都是 `1.0.0-26.4.1-<短哈希>`；带 `-dirty` 说明工作区有未提交改动。
 - 依赖与版本集中在 `gradle.properties`。
-- 踩坑记录（26.3 API 变更、报错清单、渲染/注册机制）见 [`docs/porting-26.3.md`](docs/porting-26.3.md)。
+- 踩坑记录见 [`docs/porting-26.3.md`](docs/porting-26.3.md)（26.3 阶段；26.4.1 变更待补充）。
 
 ## 依赖与兼容
 
-**硬依赖**：Forge Config API Port `26.3.1`。可选：Cloth Config（游戏内改配置）、Mod Menu、Sodium / Iris（开发测试环境保留）。
+**硬依赖**：Forge Config API Port `26.4.4`。可选：Cloth Config（游戏内改配置）、Mod Menu、Sodium / Iris（开发测试环境保留）。
 
 **已回搬的第三方兼容**（均有 `isModLoaded` 守卫，未安装时入口不显示、自动降级）：
 
@@ -72,14 +72,14 @@ touhoulittlemaid-fabric-1.0.0-26.3-<短哈希>.jar
 | --- | --- |
 | JEI / Jade | 祭坛配方分类、女仆与方块信息提示 |
 | TACZ / 卓越前线 | 持枪任务、弹药来源、枪械状态守卫 |
-| Farmer's Delight / Kaleidoscope | 方块食物、水稻作物识别 |
+| Farmer's Delight | 方块食物 |
 | Travelers' Backpack / Sophisticated Backpacks | 背包槽位接入、背包当额外容器、XP 泵灌经验 |
-| PatPat / Ponder | 相机与好友交互、祭坛思索场景 |
+| PatPat | 相机与好友交互 |
 | Trinkets | 饰品槽位（女仆饰品 GUI 由上游禁用，详见移植笔记） |
 
-**仍未适配**：Aquaculture 2、SlashBlade、Immersive Melodies、Simple Hats、Improved Mobs、JMC 等因无 26.3 Fabric 版本或上游已移除，不做兼容；YSM 动画链随上游一起移除。
+**仍未适配**：Create Fly / Ponder、Kaleidoscope Cookery 在 26.4.1 暂无可用 Fabric 版本，26.4 分支按“兼容先剥离”暂移除，待其发布后回搬；Aquaculture 2、SlashBlade、Immersive Melodies、Simple Hats、Improved Mobs、JMC 等因无 26.4.1 Fabric 版本或上游已移除，不做兼容；YSM 动画链随上游一起移除。
 
-> 剥离的初衷是“体积与维护成本”；回搬的判据是“26.3 有可用 Fabric 版本、且上游 compat 逻辑仍适用”。
+> 剥离的初衷是“体积与维护成本”；回搬的判据是“当前 MC 版本有可用 Fabric 版本、且上游 compat 逻辑仍适用”。
 
 ## 许可
 
@@ -96,7 +96,7 @@ touhoulittlemaid-fabric-1.0.0-26.3-<短哈希>.jar
 
 - **tartaric_acid** —— 官方 [TouhouLittleMaid](https://github.com/TartaricAcid/TouhouLittleMaid) 作者
 - **Sh1roCu** —— [Fabric 移植](https://github.com/Sh1roCu/TouhouLittleMaid-Orihime) 作者，本分支的直接基线
-- 26.3 移植所用 AI 编码助手：DeepSeek、GLM、Kimi、GPT、Llama
+- 26.3/26.4 移植所用 AI 编码助手：DeepSeek、GLM、Kimi、GPT、Llama
 - Sodium、Iris、Trinkets、Cloth Config、Forge Config API Port、Mod Menu、Inventory Profiles Next 等依赖的作者
 
 ---

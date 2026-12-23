@@ -1,0 +1,91 @@
+name: 26.4-Snapshot
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "26.4"
+    paths:
+      - 'src/main/**'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'gradle.properties'
+      - 'gradle/wrapper/**'
+      - '.github/workflows/**'
+
+permissions:
+  contents: write
+
+env:
+  TZ: Asia/Shanghai
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: "26.4"
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+          server-id: github
+          settings-path: ${{ github.workspace }}
+
+      - name: Set up Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Cache Gradle packages
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: ${{ runner.os }}-gradle-
+
+      # 第三方兼容用的 jar 不随仓库分发（都是别人发布的构建产物），构建前按固定版本下载并校验
+      - name: Download compat jars
+        run: |
+          mkdir -p libs
+          curl -fsSL -o libs/tacz-refabricated-26.4.1-1.2.0.jar \
+            "https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/download/26.4.1%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R1_HOTFIX/TACZ-Refabricated-26.4.1-1.2.0%2Bfabric.26.4.1.R1-hotfix.jar"
+          echo "0e600c1d7322b946a49d901b51877444752f75e15dfdfa788a18de878b78e2c9  libs/tacz-refabricated-26.4.1-1.2.0.jar" | sha256sum -c -
+          curl -fsSL -o libs/sophisticatedbackpacks-3.24.2.0-fabric-26.4.jar \
+            https://github.com/Huziyang520/Sophisticated-Backpacks-Unofficial-Fabric-Continuation/releases/download/v3.24.2.0-26.4/sophisticatedbackpacks-3.24.2.0-fabric-26.4.jar
+          curl -fsSL -o libs/sophisticatedcore-1.2.11.1-fabric-26.4.jar \
+            https://github.com/Huziyang520/Sophisticated-Core-Unofficial-Fabric-Continuation/releases/download/v1.2.11.1-26.4/sophisticatedcore-1.2.11.1-fabric-26.4.jar
+          echo "c3c0dfd48004477fe99fcc3f17863f820d651577f24895a7770bd5e47fb78eeb  libs/sophisticatedbackpacks-3.24.2.0-fabric-26.4.jar" | sha256sum -c -
+          echo "d6ef1446d5f83e3edf5fea793de34ec46f0429fbf087bf7dc21ee030525368c7  libs/sophisticatedcore-1.2.11.1-fabric-26.4.jar" | sha256sum -c -
+
+      - name: Build with Gradle
+        run: |
+          chmod +x ./gradlew
+          ./gradlew build
+
+      - name: Create timestamp
+        id: create_timestamp
+        run: echo "timestamp=$(date '+%Y-%m-%d-%H-%M-%S')" >> $GITHUB_OUTPUT
+        shell: bash
+
+      - name: Send file to Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: 26.4-snapshot-${{ steps.create_timestamp.outputs.timestamp }}
+          target_commitish: ${{ github.sha }}
+          body: ${{ github.event.head_commit.message || 'manual dispatch' }}
+          draft: false
+          prerelease: true
+          files: ./build/libs/*.jar
+
+      - name: Cleanup Gradle Cache
+        run: |
+          rm -f ~/.gradle/caches/modules-2/modules-2.lock
+          rm -f ~/.gradle/caches/modules-2/gc.properties

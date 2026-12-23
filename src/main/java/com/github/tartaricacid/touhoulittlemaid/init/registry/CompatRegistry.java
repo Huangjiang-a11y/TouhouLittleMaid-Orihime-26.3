@@ -9,7 +9,7 @@ import net.fabricmc.loader.api.FabricLoader;
 /**
  * 26.3 移植的模组兼容初始化入口，按依赖顺序排：
  * trinkets（饰品层，必须最先）→ patchouli → 外部背包（travelersbackpack / sophisticatedbackpacks）。
- * JEI、Jade、TACZ、Farmer's Delight、Kaleidoscope 等各自从 entrypoint 或调用点自行守卫。
+ * JEI、Jade、TACZ、Farmer's Delight 等各自从 entrypoint 或调用点自行守卫。
  */
 public final class CompatRegistry {
     public static final String PATCHOULI = "patchouli";
