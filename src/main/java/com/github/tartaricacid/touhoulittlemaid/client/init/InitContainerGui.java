@@ -24,7 +24,7 @@ import net.minecraft.world.inventory.MenuType;
 
 public final class InitContainerGui {
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static <T extends AbstractContainerMenu, U extends Screen & MenuAccess<T>> void registerScreen(MenuType<T> type, MenuScreens.ScreenConstructor<T, U> constructor) {
+    private static <T extends AbstractContainerMenu, U extends Screen & MenuAccess<T>> void registerScreen(MenuType<? extends T> type, MenuScreens.ScreenConstructor<T, U> constructor) {
         ResourceKey key = ResourceKey.create(ClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(type));
         Registry.register(BuiltInClientRegistries.MENU_SCREEN, key, constructor);
     }
