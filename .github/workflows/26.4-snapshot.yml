@@ -57,7 +57,7 @@ jobs:
           mkdir -p libs
           curl -fsSL -o libs/tacz-refabricated-26.4.1-1.2.0.jar \
             "https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/download/26.4.1%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R1_HOTFIX/TACZ-Refabricated-26.4.1-1.2.0%2Bfabric.26.4.1.R1-hotfix.jar"
-          echo "0e600c1d7322b946a49d901b51877444752f75e15dfdfa788a18de878b78e2c9  libs/tacz-refabricated-26.4.1-1.2.0.jar" | sha256sum -c -
+          echo "29b33fd066d55fd63b945626717a3a289b82e5807ecdcae20ffe8da3993f2cc8  libs/tacz-refabricated-26.4.1-1.2.0.jar" | sha256sum -c -
           curl -fsSL -o libs/sophisticatedbackpacks-3.24.2.0-fabric-26.4.jar \
             https://github.com/Huziyang520/Sophisticated-Backpacks-Unofficial-Fabric-Continuation/releases/download/v3.24.2.0-26.4/sophisticatedbackpacks-3.24.2.0-fabric-26.4.jar
           curl -fsSL -o libs/sophisticatedcore-1.2.11.1-fabric-26.4.jar \
