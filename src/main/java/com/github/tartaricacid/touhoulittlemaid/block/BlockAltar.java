@@ -17,6 +17,7 @@ import com.github.tartaricacid.touhoulittlemaid.util.PosListData;
 import com.google.common.base.Suppliers;
 import com.google.common.collect.Lists;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.util.Prediction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -41,7 +42,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -62,7 +62,7 @@ public class BlockAltar extends Block implements EntityBlock, IBlockExploded, Ha
     public BlockAltar(Identifier id) {
         super(BlockBehaviour.Properties.of()
                 .setId(ResourceKey.create(Registries.BLOCK, id))
-                .sound(SoundType.STONE)
+                .sound(BlockSoundSets.STONE)
                 .strength(2, 2)
                 .noOcclusion());
     }
@@ -129,22 +129,6 @@ public class BlockAltar extends Block implements EntityBlock, IBlockExploded, Ha
         return this.getAltar(level, pos)
                 .map(altar -> new ItemStack(altar.getStorageState().getBlock()))
                 .orElse(super.getCloneItemStack(level, pos, state, includeData));
-    }
-
-    @Override
-    //public SoundType getSoundType(BlockState state, LevelReader world, BlockPos pos, @Nullable Entity entity) {
-    public SoundType getSoundType(BlockState state) {
-        // TODO
-        return super.getSoundType(state);
-//        return this.getAltar(world, pos)
-//                .map(altar -> {
-//                    BlockState storageState = altar.getStorageState();
-//                    // 虽然不太可能，但是还是判断一下避免循环调用
-//                    if (storageState.getBlock() instanceof BlockAltar) {
-//                        return SoundType.STONE;
-//                    }
-//                    return storageState.getSoundType(world, pos, entity);
-//                }).orElse(super.getSoundType(state, world, pos, entity));
     }
 
     @Override

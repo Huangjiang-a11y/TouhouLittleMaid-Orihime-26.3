@@ -15,7 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import fuzs.forgeconfigapiport.fabric.neoforge.client.gui.ConfigurationScreen;
 
 import java.util.List;
 import java.util.Locale;
@@ -50,7 +50,7 @@ public class MaidSideTabs<T extends AbstractMaidContainer> {
             } else {
                 Screen parent = ScreenUtil.getScreen();
                 if (parent != null) {
-                    ScreenUtil.setScreen(new ConfigurationScreen(TouhouLittleMaid.MOD_ID, parent));
+                    ScreenUtil.setScreen(new ConfigurationScreen(FabricLoader.getInstance().getModContainer(TouhouLittleMaid.MOD_ID).orElseThrow(), parent));
                 }
             }
         });

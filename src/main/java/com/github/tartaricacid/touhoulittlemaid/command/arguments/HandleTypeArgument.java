@@ -9,29 +9,35 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-public class HandleTypeArgument implements ArgumentType<String> {
+public class HandleTypeArgument implements SerializableArgument.ContextFree<String> {
     public static final DynamicCommandExceptionType ERROR_INVALID_VALUE = new DynamicCommandExceptionType(
             (obj) -> Component.translatable("argument.touhou_little_maid.handle_type.invalid", obj));
-    private static final List<String> HANDLE_TYPES = Lists.newArrayList();
+    private static final List<String> HANDLE_TYPES = Lists.newArrayList("set", "add", "min");
+    public static final HandleTypeArgument INSTANCE = new HandleTypeArgument();
+    public static final SerializableArgument.Type<HandleTypeArgument> SERIALIZER = SerializableArgument.singletonType(INSTANCE);
 
     private HandleTypeArgument() {
-        HANDLE_TYPES.add("set");
-        HANDLE_TYPES.add("add");
-        HANDLE_TYPES.add("min");
     }
 
-    public static HandleTypeArgument type() {
-        return new HandleTypeArgument();
+    public static ArgumentType<String> argument() {
+        return INSTANCE.toBrigadier();
     }
 
     public static String getType(CommandContext<CommandSourceStack> context, String name) {
         return context.getArgument(name, String.class);
+    }
+
+    @Override
+    public SerializableArgument.Type<HandleTypeArgument> type() {
+        return SERIALIZER;
     }
 
     @Override
@@ -45,7 +51,12 @@ public class HandleTypeArgument implements ArgumentType<String> {
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggest(HANDLE_TYPES, builder);
+    public Collection<String> getExamples() {
+        return HANDLE_TYPES;
+    }
+
+    @Override
+    public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
+        return SuggestionContext.suggest(HANDLE_TYPES, builder);
     }
 }

@@ -2,6 +2,7 @@ package com.github.tartaricacid.touhoulittlemaid.block;
 
 import com.github.tartaricacid.touhoulittlemaid.util.VoxelShapeUtils;
 import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -47,8 +48,8 @@ public class BlockScarecrow extends HorizontalDirectionalBlock {
     public BlockScarecrow(Identifier id) {
         super(BlockBehaviour.Properties.of()
                 .setId(ResourceKey.create(Registries.BLOCK, id))
-                .sound(SoundType.GRASS)
-                .sound(SoundType.GRASS)
+                .sound(BlockSoundSets.GRASS)
+                .sound(BlockSoundSets.GRASS)
                 .strength(0.2F)
                 .noOcclusion());
         this.registerDefaultState(this.stateDefinition.any()

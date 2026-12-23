@@ -2,7 +2,7 @@ package com.github.tartaricacid.touhoulittlemaid.debug.target;
 
 import com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaid;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderPassRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gizmos.GizmoStyle;
@@ -18,7 +18,7 @@ import java.util.Map;
 @VisibleForDebug
 public class DebugClientRenderEvent {
     //AfterOpaqueBlocks
-    public static void onRender(LevelRenderContext context) {
+    public static void onRender(LevelRenderPassRenderContext context) {
         if (!TouhouLittleMaid.DEBUG) {
             return;
         }

@@ -7,6 +7,7 @@ import com.github.tartaricacid.touhoulittlemaid.entity.ai.brain.task.MaidFarmSur
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Pair;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -81,10 +82,9 @@ public class TaskCocoa implements IFarmTask {
                     Level world = maid.level();
                     BlockState cocoaState = Blocks.COCOA.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, direction.getOpposite());
                     world.setBlock(directionPos, cocoaState, Block.UPDATE_ALL_IMMEDIATE);
-                    //SoundType soundType = cocoaState.getSoundType(world, directionPos, maid);
-                    SoundType soundType = cocoaState.getSoundType();
-                    world.playSound(null, directionPos, soundType.getPlaceSound(), SoundSource.BLOCKS,
-                            (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
+                    BlockSoundSet soundSet = cocoaState.getSounds(world);
+                    soundSet.placeSound().ifPresent(sound -> world.playSound(null, directionPos, sound, SoundSource.BLOCKS,
+                            (soundSet.volume() + 1.0F) / 2.0F, soundSet.pitch() * 0.8F));
                     seed.shrink(1);
                 }
             }

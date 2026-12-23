@@ -11,26 +11,38 @@ import com.github.tartaricacid.touhoulittlemaid.compat.curios.client.MaidTrinket
 import com.github.tartaricacid.touhoulittlemaid.init.InitContainer;
 import com.github.tartaricacid.touhoulittlemaid.init.registry.CompatRegistry;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.inventory.MenuType;
 
 public final class InitContainerGui {
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void registerScreen(MenuType type, MenuScreens.ScreenConstructor constructor) {
+        ResourceKey key = ResourceKey.create(ClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(type));
+        Registry.register(BuiltInClientRegistries.MENU_SCREEN, key, constructor);
+    }
+
     public static void clientSetup() {
-        MenuScreens.register(InitContainer.MAID_EMPTY_BACKPACK_CONTAINER, EmptyBackpackContainerScreen::new);
-        MenuScreens.register(InitContainer.MAID_SMALL_BACKPACK_CONTAINER, SmallBackpackContainerScreen::new);
-        MenuScreens.register(InitContainer.MAID_MIDDLE_BACKPACK_CONTAINER, MiddleBackpackContainerScreen::new);
-        MenuScreens.register(InitContainer.MAID_BIG_BACKPACK_CONTAINER, BigBackpackContainerScreen::new);
+        registerScreen(InitContainer.MAID_EMPTY_BACKPACK_CONTAINER, EmptyBackpackContainerScreen::new);
+        registerScreen(InitContainer.MAID_SMALL_BACKPACK_CONTAINER, SmallBackpackContainerScreen::new);
+        registerScreen(InitContainer.MAID_MIDDLE_BACKPACK_CONTAINER, MiddleBackpackContainerScreen::new);
+        registerScreen(InitContainer.MAID_BIG_BACKPACK_CONTAINER, BigBackpackContainerScreen::new);
 
-        MenuScreens.register(InitContainer.MAID_BAUBLE_CONTAINER, BaubleContainerScreen::new);
-        MenuScreens.register(InitContainer.MAID_CONFIG_CONTAINER, MaidConfigContainerGui::new);
-        MenuScreens.register(InitContainer.WIRELESS_IO_CONTAINER, WirelessIOContainerGui::new);
-        MenuScreens.register(InitContainer.PICNIC_BASKET_CONTAINER, PicnicBasketContainerScreen::new);
+        registerScreen(InitContainer.MAID_BAUBLE_CONTAINER, BaubleContainerScreen::new);
+        registerScreen(InitContainer.MAID_CONFIG_CONTAINER, MaidConfigContainerGui::new);
+        registerScreen(InitContainer.WIRELESS_IO_CONTAINER, WirelessIOContainerGui::new);
+        registerScreen(InitContainer.PICNIC_BASKET_CONTAINER, PicnicBasketContainerScreen::new);
 
-        MenuScreens.register(InitContainer.DEFAULT_MAIK_TASK_CONFIG, DefaultMaidTaskConfigGui::new);
-        MenuScreens.register(InitContainer.ATTACK_TASK_CONFIG, AttackTaskConfigGui::new);
+        registerScreen(InitContainer.DEFAULT_MAIK_TASK_CONFIG, DefaultMaidTaskConfigGui::new);
+        registerScreen(InitContainer.ATTACK_TASK_CONFIG, AttackTaskConfigGui::new);
 
         // trinkets 兼容
         if (FabricLoader.getInstance().isModLoaded(CompatRegistry.TRINKETS) && InitContainer.MAID_TRINKETS_CONTAINER != null) {
-            MenuScreens.register(InitContainer.MAID_TRINKETS_CONTAINER, MaidTrinketsScreen::new);
+            registerScreen(InitContainer.MAID_TRINKETS_CONTAINER, MaidTrinketsScreen::new);
         }
         CuriosCompat.registerScreen();
     }

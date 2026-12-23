@@ -4,7 +4,7 @@ import com.mojang.math.Divisor;
 import it.unimi.dsi.fastutil.ints.IntIterator;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
@@ -76,7 +76,7 @@ public final class GuiTools {
             int width, int height
     ) {
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED, atlasLocation,
+                GuiPipeline.TEXTURED, atlasLocation,
                 x, y,
                 uOffset, vOffset,
                 width, height,
@@ -92,7 +92,7 @@ public final class GuiTools {
             int textureWidth, int textureHeight
     ) {
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED, atlasLocation,
+                GuiPipeline.TEXTURED, atlasLocation,
                 x, y,
                 uOffset, vOffset,
                 width, height,

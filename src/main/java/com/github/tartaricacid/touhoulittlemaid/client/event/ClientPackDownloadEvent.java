@@ -1,7 +1,7 @@
 package com.github.tartaricacid.touhoulittlemaid.client.event;
 
 import com.github.tartaricacid.touhoulittlemaid.client.download.ClientPackDownloadManager;
-import net.neoforged.fml.config.ModConfig;
+import fuzs.forgeconfigapiport.fabric.fml.config.ModConfig;
 
 public class ClientPackDownloadEvent {
     private static final String CONFIG_NAME = "touhou_little_maid-server.toml";

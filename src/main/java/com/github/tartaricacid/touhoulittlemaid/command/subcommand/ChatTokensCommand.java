@@ -30,7 +30,7 @@ public final class ChatTokensCommand {
         LiteralArgumentBuilder<CommandSourceStack> pack = Commands.literal(TOKENS);
         RequiredArgumentBuilder<CommandSourceStack, EntitySelector> targets = Commands.argument(TARGETS_NAME, EntityArgument.players());
         RequiredArgumentBuilder<CommandSourceStack, Integer> count = Commands.argument(COUNT_NAME, IntegerArgumentType.integer(0));
-        RequiredArgumentBuilder<CommandSourceStack, String> handleType = Commands.argument(HANDLE_NAME, HandleTypeArgument.type());
+        RequiredArgumentBuilder<CommandSourceStack, String> handleType = Commands.argument(HANDLE_NAME, HandleTypeArgument.argument());
 
         pack.then(Commands.literal(GET_NAME).then(targets.executes(ChatTokensCommand::getTokens)));
         pack.then(handleType.then(targets.then(count.executes(ChatTokensCommand::handleTokens))));

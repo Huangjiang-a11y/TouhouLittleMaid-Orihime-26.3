@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -87,6 +87,6 @@ public final class TipsHelper {
     }
 
     private static void blitButton(GuiGraphicsExtractor graphics, int x, int y, int u, int v, int w, int h) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BUTTON, x, y, (float) u, (float) v, w, h, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, BUTTON, x, y, (float) u, (float) v, w, h, 256, 256);
     }
 }

@@ -10,46 +10,64 @@ import com.github.tartaricacid.touhoulittlemaid.entity.projectile.EntityDanmaku;
 import com.github.tartaricacid.touhoulittlemaid.entity.projectile.EntityThrowPowerPoint;
 import com.github.tartaricacid.touhoulittlemaid.entity.projectile.MaidFishingHook;
 import com.github.tartaricacid.touhoulittlemaid.init.InitBlocks;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
-import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.world.entity.EntityTypes;
 
 public final class InitEntitiesRender {
     public static void onEntityRenderers() {
-        EntityRenderers.register(EntityMaid.TYPE, EntityMaidRenderer::new);
-        EntityRenderers.register(EntityChair.TYPE, EntityChairRenderer::new);
-        EntityRenderers.register(EntityFairy.TYPE, EntityFairyRenderer::new);
-        EntityRenderers.register(EntityDanmaku.TYPE, EntityDanmakuRenderer::new);
-        EntityRenderers.register(EntityPowerPoint.TYPE, EntityPowerPointRenderer::new);
-        EntityRenderers.register(EntityExtinguishingAgent.TYPE, EntityExtinguishingAgentRenderer::new);
-        EntityRenderers.register(EntityBox.TYPE, EntityBoxRender::new);
-        EntityRenderers.register(EntityThrowPowerPoint.TYPE, ThrownItemRenderer::new);
-        EntityRenderers.register(EntityTombstone.TYPE, EntityTombstoneRenderer::new);
-        EntityRenderers.register(EntitySit.TYPE, EntitySitRenderer::new);
-        EntityRenderers.register(EntityBroom.TYPE, EntityBroomRender::new);
-        EntityRenderers.register(MaidFishingHook.TYPE, MaidFishingHookRenderer::new);
+        registerEntity(EntityMaid.TYPE, EntityMaidRenderer::new);
+        registerEntity(EntityChair.TYPE, EntityChairRenderer::new);
+        registerEntity(EntityFairy.TYPE, EntityFairyRenderer::new);
+        registerEntity(EntityDanmaku.TYPE, EntityDanmakuRenderer::new);
+        registerEntity(EntityPowerPoint.TYPE, EntityPowerPointRenderer::new);
+        registerEntity(EntityExtinguishingAgent.TYPE, EntityExtinguishingAgentRenderer::new);
+        registerEntity(EntityBox.TYPE, EntityBoxRender::new);
+        registerEntity(EntityThrowPowerPoint.TYPE, ThrownItemRenderer::new);
+        registerEntity(EntityTombstone.TYPE, EntityTombstoneRenderer::new);
+        registerEntity(EntitySit.TYPE, EntitySitRenderer::new);
+        registerEntity(EntityBroom.TYPE, EntityBroomRender::new);
+        registerEntity(MaidFishingHook.TYPE, MaidFishingHookRenderer::new);
 
         // 原版替换（由 VanillaConfig 控制开关，与 1.21.1 一致）
-        EntityRendererRegistry.register(EntityTypes.SLIME, EntityYukkuriSlimeRender::new);
-        EntityRendererRegistry.register(EntityTypes.MAGMA_CUBE, EntityMarisaYukkuriSlimeRender::new);
-        EntityRendererRegistry.register(EntityTypes.EXPERIENCE_ORB, ReplaceExperienceOrbRenderer::new);
+        registerEntity(EntityTypes.SLIME, EntityYukkuriSlimeRender::new);
+        registerEntity(EntityTypes.MAGMA_CUBE, EntityMarisaYukkuriSlimeRender::new);
+        registerEntity(EntityTypes.EXPERIENCE_ORB, ReplaceExperienceOrbRenderer::new);
 
-        BlockEntityRenderers.register(InitBlocks.ALTAR_BE, AltarRenderer::new);
-        BlockEntityRenderers.register(InitBlocks.STATUE_BE, StatueRenderer::new);
-        BlockEntityRenderers.register(InitBlocks.GARAGE_KIT_BE, GarageKitRenderer::new);
-        BlockEntityRenderers.register(InitBlocks.GOMOKU_BE, GomokuRenderer::new);
-        BlockEntityRenderers.register(InitBlocks.CCHESS_BE, CChessRenderer::new);
-        BlockEntityRenderers.register(InitBlocks.WCHESS_BE, WChessRenderer::new);
-        BlockEntityRenderers.register(InitBlocks.KEYBOARD_BE, KeyboardRenderer::new);
-        BlockEntityRenderers.register(InitBlocks.BOOKSHELF_BE, BookshelfRenderer::new);
-        BlockEntityRenderers.register(InitBlocks.COMPUTER_BE, ComputerRenderer::new);
-        BlockEntityRenderers.register(InitBlocks.SHRINE_BE, ShrineRenderer::new);
-        BlockEntityRenderers.register(InitBlocks.PICNIC_MAT_BE, PicnicMatRender::new);
-        BlockEntityRenderers.register(InitBlocks.MAID_BED_BE, MaidBedRenderer::new);
-        BlockEntityRenderers.register(InitBlocks.SNACK_CABINET_BE, SnackCabinetRenderer::new);
+        BlockregisterEntity(InitBlocks.ALTAR_BE, AltarRenderer::new);
+        BlockregisterEntity(InitBlocks.STATUE_BE, StatueRenderer::new);
+        BlockregisterEntity(InitBlocks.GARAGE_KIT_BE, GarageKitRenderer::new);
+        BlockregisterEntity(InitBlocks.GOMOKU_BE, GomokuRenderer::new);
+        BlockregisterEntity(InitBlocks.CCHESS_BE, CChessRenderer::new);
+        BlockregisterEntity(InitBlocks.WCHESS_BE, WChessRenderer::new);
+        BlockregisterEntity(InitBlocks.KEYBOARD_BE, KeyboardRenderer::new);
+        BlockregisterEntity(InitBlocks.BOOKSHELF_BE, BookshelfRenderer::new);
+        BlockregisterEntity(InitBlocks.COMPUTER_BE, ComputerRenderer::new);
+        BlockregisterEntity(InitBlocks.SHRINE_BE, ShrineRenderer::new);
+        BlockregisterEntity(InitBlocks.PICNIC_MAT_BE, PicnicMatRender::new);
+        BlockregisterEntity(InitBlocks.MAID_BED_BE, MaidBedRenderer::new);
+        BlockregisterEntity(InitBlocks.SNACK_CABINET_BE, SnackCabinetRenderer::new);
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void registerEntity(EntityType type, EntityRendererProvider provider) {
+        ResourceKey key = ResourceKey.create(ClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(type));
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, key, provider);
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void registerBlockEntity(BlockEntityType type, BlockEntityRendererProvider provider) {
+        ResourceKey key = ResourceKey.create(ClientRegistries.BLOCK_ENTITY_RENDERER, BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type));
+        Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, key, provider);
     }
 
     public static void onRegisterLayers() {

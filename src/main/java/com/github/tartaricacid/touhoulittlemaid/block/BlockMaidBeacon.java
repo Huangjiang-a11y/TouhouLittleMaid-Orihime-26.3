@@ -8,6 +8,7 @@ import com.github.tartaricacid.touhoulittlemaid.item.ItemMaidBeacon;
 import com.github.tartaricacid.touhoulittlemaid.network.message.OpenBeaconGuiPackage;
 import com.mojang.serialization.MapCodec;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -50,7 +51,7 @@ public class BlockMaidBeacon extends BaseEntityBlock {
     public BlockMaidBeacon(Identifier id) {
         super(BlockBehaviour.Properties.of()
                 .setId(ResourceKey.create(Registries.BLOCK, id))
-                .sound(SoundType.WOOD)
+                .sound(BlockSoundSets.WOOD)
                 .strength(2, 2)
                 .noOcclusion()
                 .lightLevel(s -> s.getValue(POSITION) == BeaconPosition.DOWN ? 0 : 15)

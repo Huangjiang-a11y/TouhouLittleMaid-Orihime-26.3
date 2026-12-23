@@ -3,6 +3,7 @@ package com.github.tartaricacid.touhoulittlemaid.block;
 import com.github.tartaricacid.touhoulittlemaid.blockentity.BlockEntitySnackCabinet;
 import com.github.tartaricacid.touhoulittlemaid.datagen.tag.TagBlock;
 import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -46,7 +47,7 @@ public class BlockSnackCabinet extends BaseEntityBlock {
         super(BlockBehaviour.Properties.of()
                 .setId(ResourceKey.create(Registries.BLOCK, id))
                 .mapColor(MapColor.WOOD)
-                .sound(SoundType.WOOD)
+                .sound(BlockSoundSets.WOOD)
                 .strength(2.0F, 3.0F)
                 .noOcclusion());
         this.registerDefaultState(this.stateDefinition.any()

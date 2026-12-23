@@ -10,7 +10,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -94,10 +93,11 @@ public class SoundPackButton extends FlatColorButton {
     }
 
     private void checkIconAnimation(SoundPackInfo info, Identifier icon) {
-        AbstractTexture iconText = Minecraft.getInstance().getTextureManager().getTexture(icon);
-        if (iconText instanceof SizeTexture) {
-            int width = ((SizeTexture) iconText).getWidth();
-            int height = ((SizeTexture) iconText).getHeight();
+        Minecraft.getInstance().getTextureManager().getTexture(icon);
+        int[] size = SizeTexture.getSize(icon);
+        if (size != null) {
+            int width = size[0];
+            int height = size[1];
             if (width >= height) {
                 info.setIconAnimation(CustomModelPack.AnimationState.FALSE);
             } else {

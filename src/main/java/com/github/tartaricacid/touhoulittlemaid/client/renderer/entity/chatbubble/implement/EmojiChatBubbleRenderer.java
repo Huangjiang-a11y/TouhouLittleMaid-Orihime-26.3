@@ -46,7 +46,7 @@ public class EmojiChatBubbleRenderer implements IChatBubbleRenderer {
 
     @Override
     public void render(EntityMaidRenderer renderer, EntityGraphics graphics) {
-        graphics.blit(this.emoji, 0, 0, 0, 0, this.width, this.height, this.width, this.height);
+        graphics.blit(GifTexture.currentFrame(this.emoji), 0, 0, 0, 0, this.width, this.height, this.width, this.height);
     }
 
     @Override

@@ -5,7 +5,7 @@ import com.github.tartaricacid.touhoulittlemaid.config.subconfig.MaidConfig;
 import com.github.tartaricacid.touhoulittlemaid.init.InitItems;
 import com.github.tartaricacid.touhoulittlemaid.item.ItemKappaCompass;
 import com.github.tartaricacid.touhoulittlemaid.util.RenderHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderPassRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.resources.language.I18n;
@@ -22,7 +22,7 @@ import java.util.OptionalDouble;
 
 public class CompassRenderEvent {
     //AfterOpaqueFeatures
-    public static void onRender(LevelRenderContext context) {
+    public static void onRender(LevelRenderPassRenderContext context) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) {
             return;

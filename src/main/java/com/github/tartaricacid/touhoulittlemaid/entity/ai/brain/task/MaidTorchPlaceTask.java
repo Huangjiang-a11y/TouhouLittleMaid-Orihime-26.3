@@ -6,6 +6,7 @@ import com.github.tartaricacid.touhoulittlemaid.init.InitBrains;
 import com.google.common.collect.ImmutableMap;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
@@ -19,7 +20,6 @@ import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -56,10 +56,9 @@ public class MaidTorchPlaceTask extends Behavior<EntityMaid> {
                 BlockPos pos = posWrapper.currentBlockPosition().above();
                 BlockState torchState = Blocks.TORCH.defaultBlockState();
                 world.setBlock(pos, torchState, Block.UPDATE_ALL_IMMEDIATE);
-                //SoundType soundType = torchState.getSoundType(world, pos, maid);
-                SoundType soundType = torchState.getSoundType();
-                world.playSound(null, pos, soundType.getPlaceSound(), SoundSource.BLOCKS,
-                        (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
+                BlockSoundSet soundSet = torchState.getSounds(world);
+                soundSet.placeSound().ifPresent(sound -> world.playSound(null, pos, sound, SoundSource.BLOCKS,
+                        (soundSet.volume() + 1.0F) / 2.0F, soundSet.pitch() * 0.8F));
                 maid.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
                 maid.getBrain().eraseMemory(InitBrains.TARGET_POS);
                 maid.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);

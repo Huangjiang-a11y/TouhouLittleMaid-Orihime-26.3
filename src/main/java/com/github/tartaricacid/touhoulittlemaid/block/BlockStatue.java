@@ -5,6 +5,7 @@ import com.github.tartaricacid.touhoulittlemaid.blockentity.BlockEntityGarageKit
 import com.github.tartaricacid.touhoulittlemaid.blockentity.BlockEntityStatue;
 import com.github.tartaricacid.touhoulittlemaid.init.InitBlocks;
 import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -36,7 +37,7 @@ public class BlockStatue extends HorizontalDirectionalBlock implements EntityBlo
     public BlockStatue(Identifier id) {
         super(BlockBehaviour.Properties.of()
                 .setId(ResourceKey.create(Registries.BLOCK, id))
-                .sound(SoundType.MUD)
+                .sound(BlockSoundSets.MUD)
                 .strength(1, 2)
                 .noOcclusion());
         this.registerDefaultState(this.stateDefinition.any()

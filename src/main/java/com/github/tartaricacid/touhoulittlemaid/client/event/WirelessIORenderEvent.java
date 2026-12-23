@@ -2,7 +2,7 @@ package com.github.tartaricacid.touhoulittlemaid.client.event;
 
 import com.github.tartaricacid.touhoulittlemaid.init.InitItems;
 import com.github.tartaricacid.touhoulittlemaid.item.ItemWirelessIO;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderPassRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gizmos.GizmoStyle;
@@ -13,7 +13,7 @@ import net.minecraft.world.phys.AABB;
 
 public final class WirelessIORenderEvent {
     // AfterOpaqueBlocks
-    public static void onRender(LevelRenderContext context) {
+    public static void onRender(LevelRenderPassRenderContext context) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) {
             return;

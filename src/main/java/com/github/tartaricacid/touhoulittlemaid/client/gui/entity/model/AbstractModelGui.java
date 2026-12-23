@@ -23,8 +23,6 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.SimpleTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
@@ -48,8 +46,6 @@ public abstract class AbstractModelGui<T extends LivingEntity, E extends IModelI
     private static final Identifier BG = IdentifierUtil.modLoc("textures/gui/skin_select.png");
     private static final Identifier SIDE = IdentifierUtil.modLoc("textures/gui/skin_select_side.png");
     private static final Identifier EMPTY_ICON = IdentifierUtil.modLoc("textures/gui/empty_model_pack_icon.png");
-
-    private static final SimpleTexture EMPTY_ICON_TEXTURE = new SimpleTexture(EMPTY_ICON);
 
     protected final T entity;
     private final SkinGuiNumber<E> guiNumber;
@@ -382,10 +378,10 @@ public abstract class AbstractModelGui<T extends LivingEntity, E extends IModelI
             CustomModelPack<E> pack = modelPackList.get(guiNumber.tabToPackIndex(index, getPageIndex()));
             Identifier icon = pack.getIcon();
             if (icon != null) {
-                AbstractTexture iconTexture = Minecraft.getInstance().getTextureManager().getTexture(icon);
-                if (EMPTY_ICON_TEXTURE.equals(iconTexture)) {
+                if (!SizeTexture.isRegistered(icon)) {
                     icon = EMPTY_ICON;
                 }
+                Minecraft.getInstance().getTextureManager().getTexture(icon);
                 if (pack.getIconAnimation() == CustomModelPack.AnimationState.UNCHECK) {
                     checkIconAnimation(pack, icon);
                 }
@@ -408,10 +404,11 @@ public abstract class AbstractModelGui<T extends LivingEntity, E extends IModelI
     }
 
     private void checkIconAnimation(CustomModelPack<E> pack, Identifier icon) {
-        AbstractTexture iconText = Screens.getMinecraft(this).getTextureManager().getTexture(icon);
-        if (iconText instanceof SizeTexture sizeTexture) {
-            int width = sizeTexture.getWidth();
-            int height = sizeTexture.getHeight();
+        Screens.getMinecraft(this).getTextureManager().getTexture(icon);
+        int[] size = SizeTexture.getSize(icon);
+        if (size != null) {
+            int width = size[0];
+            int height = size[1];
             if (width >= height) {
                 pack.setIconAnimation(CustomModelPack.AnimationState.FALSE);
             } else {

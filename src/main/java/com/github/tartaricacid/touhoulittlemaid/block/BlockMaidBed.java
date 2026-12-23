@@ -4,6 +4,7 @@ import cn.sh1rocu.touhoulittlemaid.api.extension.IBedBlock;
 import com.github.tartaricacid.touhoulittlemaid.blockentity.BlockEntityMaidBed;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -53,7 +54,7 @@ public class BlockMaidBed extends HorizontalDirectionalBlock implements EntityBl
         super(BlockBehaviour.Properties.of()
                 .mapColor(color)
                 .setId(ResourceKey.create(Registries.BLOCK, id))
-                .sound(SoundType.WOOD)
+                .sound(BlockSoundSets.WOOD)
                 .strength(0.2F)
                 .bounceRestitution(0.75F)
                 .noOcclusion()

@@ -4,7 +4,7 @@ import com.github.tartaricacid.touhoulittlemaid.init.InitItems;
 import com.github.tartaricacid.touhoulittlemaid.item.ItemFoxScroll;
 import com.github.tartaricacid.touhoulittlemaid.item.ItemServantBell;
 import com.github.tartaricacid.touhoulittlemaid.util.RenderHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderPassRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.gizmos.TextGizmo;
@@ -17,7 +17,7 @@ import java.util.OptionalDouble;
 
 public class ScrollRenderEvent {
     //AfterTranslucentParticles
-    public static void onRenderWorldLastEvent(LevelRenderContext context) {
+    public static void onRenderWorldLastEvent(LevelRenderPassRenderContext context) {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
         if (player == null) {

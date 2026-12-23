@@ -32,7 +32,7 @@ public final class MaidNumCommand {
         LiteralArgumentBuilder<CommandSourceStack> pack = Commands.literal(MAID_NUM_NAME);
         RequiredArgumentBuilder<CommandSourceStack, EntitySelector> targets = Commands.argument(TARGETS_NAME, EntityArgument.players());
         RequiredArgumentBuilder<CommandSourceStack, Integer> count = Commands.argument(COUNT_NAME, IntegerArgumentType.integer(0));
-        RequiredArgumentBuilder<CommandSourceStack, String> handleType = Commands.argument(HANDLE_NAME, HandleTypeArgument.type());
+        RequiredArgumentBuilder<CommandSourceStack, String> handleType = Commands.argument(HANDLE_NAME, HandleTypeArgument.argument());
 
         pack.then(Commands.literal(GET_NAME).then(targets.executes(MaidNumCommand::getMaidNum)));
         pack.then(handleType.then(targets.then(count.executes(MaidNumCommand::handleMaidNum))));
