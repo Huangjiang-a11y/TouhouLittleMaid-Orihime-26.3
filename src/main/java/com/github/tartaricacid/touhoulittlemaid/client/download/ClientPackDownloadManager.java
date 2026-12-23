@@ -31,7 +31,12 @@ public class ClientPackDownloadManager {
     private static int CACHE_CONFIG_HASH = 0;
 
     public static void downloadClientPack() {
-        List<String> downloadList = ServerConfig.CLIENT_PACK_DOWNLOAD_URLS.get();
+        // 配置同步可能在网络线程触发，在事件中取快照，再到渲染线程重载贴图。
+        List<String> downloadList = List.copyOf(ServerConfig.CLIENT_PACK_DOWNLOAD_URLS.get());
+        Minecraft.getInstance().execute(() -> applyDownloadList(downloadList));
+    }
+
+    private static void applyDownloadList(List<String> downloadList) {
         // 先计算哈希值
         int hashCurrent = hashDownloadList(downloadList);
         // 对比前后哈希值，判断是否需要更新
@@ -76,7 +81,8 @@ public class ClientPackDownloadManager {
         StopWatch stopWatch = StopWatch.createStarted();
         // 异步下载
         CompletableFuture downloader = HttpUtil.downloadTo(packFile, url, InfoGetManager.getDownloadHeaders(), InfoGetManager.getPackMaxFileSize(), null, proxy);
-        downloader.thenRun(() -> {
+        // 下载在后台执行，完成后的贴图注册必须回到渲染线程。
+        downloader.thenRunAsync(() -> {
             // 如果正常下载完成，停止计时，发送提示，并进行加载
             stopWatch.stop();
             InfoGetManager.sendDownloadMessage(Component.translatable("gui.touhou_little_maid.resources_download.state.downloaded", fileName, stopWatch.getTime(TimeUnit.MILLISECONDS) / 1000.0));
@@ -85,7 +91,7 @@ public class ClientPackDownloadManager {
             } catch (IOException e) {
                 e.fillInStackTrace();
             }
-        }).exceptionally(error -> {
+        }, Minecraft.getInstance()).exceptionally(error -> {
             // 异常？那么清理相关内容，并打印提示
             stopWatch.stop();
             TouhouLittleMaid.LOGGER.warn("Failed to download pack file, possibly due to network issues");
