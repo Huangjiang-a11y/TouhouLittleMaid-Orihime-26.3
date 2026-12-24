@@ -114,6 +114,10 @@ public class ConditionalSwing {
             return innerName;
         }
         ItemUseAnimation anim = maid.getItemInHand(hand).getUseAnimation();
+        if (anim == ItemUseAnimation.SPEAR) {
+            // 26.4 的长矛走 lance 分类；旧动画 "spear" 是三叉戟的，不能再被 SPEAR 误命中
+            return EMPTY;
+        }
         if (this.extraTest.contains(anim)) {
             return extraPre + anim.name().toLowerCase(Locale.US);
         }

@@ -3,6 +3,7 @@ package com.github.tartaricacid.touhoulittlemaid.entity.ai.brain.task;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,6 +16,7 @@ import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileWeaponItem;
+import net.minecraft.world.item.component.AttackRange;
 import net.minecraft.world.item.component.PiercingWeapon;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.Vec3;
@@ -36,23 +38,26 @@ public class MaidMeleeAttack {
         ) -> (level, maid, gameTime) -> {
             LivingEntity target = context.get(attackTarget);
             ItemStack weapon = maid.getMainHandItem();
-            boolean spearTooClose = weapon.has(DataComponents.ATTACK_RANGE)
-                    && maid.distanceTo(target) < 2.0;
+            boolean hasAttackRange = weapon.has(DataComponents.ATTACK_RANGE);
+            boolean attackInRange = maid.isWithinMeleeAttackRange(target);
+            // 有最小攻击距离的武器（长矛）：贴脸时既不在合法出手区间，也不能继续往前挤，
+            // 要主动后撤。阈值直接按武器 AttackRange 计算，别再拿玩家的 2 格硬编码。
+            boolean spearTooClose = hasAttackRange && !attackInRange && isTooCloseForSpear(maid, target, weapon);
             if (!isHoldingUsableProjectileWeapon(maid)
-                && (maid.isWithinMeleeAttackRange(target) || spearTooClose)
+                && (attackInRange || spearTooClose)
                 && context.get(nearestVisibleLivingEntities).contains(target)
             ) {
                 lookTarget.set(new EntityTracker(target, true));
-                // 长矛有 2 格最小距离：贴脸时刺击打不中，继续往前走只会更打不到。
-                // 这里主动后撤到 3 格左右，等距离拉开再出手。
-                if (weapon.has(DataComponents.ATTACK_RANGE) && isTooCloseForSpear(maid, target)) {
+                if (spearTooClose) {
                     retreatFrom(maid, target);
                     return true;
                 }
                 PiercingWeapon piercing = weapon.get(DataComponents.PIERCING_WEAPON);
                 if (piercing != null) {
-                    // 26.3 的矛不是“打一下单体”：沿视线贯通、伤害/击退/下马都写在组件里，
-                    // 原版玩家的左键走的就是 PiercingWeapon#attack，它会自己 swing。
+                    // 贯通刺击沿视线发射，而女仆的头部转向每 tick 只转 10 度；
+                    // 刚停步/刚后撤完就出手时视线还在旧方向，会直接刺空。
+                    // 出手前先对准目标，保证这一下一定能打到。
+                    aimAt(maid, target);
                     piercing.attack(maid, EquipmentSlot.MAINHAND);
                     // 玩家攻击后的耐久消耗在 Player 的攻击流程里；生物走 stabAttack
                     // 不带这一步，长矛会一直不掉耐久。一次挥击只扣 1 点，贯通多目标也不重复扣。
@@ -81,8 +86,36 @@ public class MaidMeleeAttack {
         }));
     }
 
-    private static boolean isTooCloseForSpear(EntityMaid maid, LivingEntity target) {
-        return maid.distanceTo(target) < 2.0 || !maid.isWithinVanillaMeleeAttackRange(target);
+    private static boolean isTooCloseForSpear(EntityMaid maid, LivingEntity target, ItemStack weapon) {
+        AttackRange range = weapon.get(DataComponents.ATTACK_RANGE);
+        if (range == null) {
+            return false;
+        }
+        double minReach = range.effectiveMinRange(maid);
+        if (minReach <= 0.0) {
+            return false;
+        }
+        // 与 Mob#isWithinMeleeAttackRange 的最小距离判定完全一致：
+        // 攻击盒按最小距离膨胀后已经和目标碰撞箱重叠，说明贴太近。
+        return maid.getBoundingBox().inflate(minReach, 0.0, minReach).intersects(target.getBoundingBox());
+    }
+
+    /**
+     * 让女仆的视线（yHeadRot / xRot）立即指向目标眼睛，和玩家瞄准后刺击一致。
+     */
+    private static void aimAt(EntityMaid maid, LivingEntity target) {
+        Vec3 eye = maid.getEyePosition();
+        Vec3 aim = target.getEyePosition();
+        double dx = aim.x - eye.x;
+        double dy = aim.y - eye.y;
+        double dz = aim.z - eye.z;
+        double horizontal = Math.sqrt(dx * dx + dz * dz);
+        float yaw = (float) (Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
+        float pitch = (float) (-(Mth.atan2(dy, horizontal) * (180.0 / Math.PI)));
+        maid.setYRot(yaw);
+        maid.setYHeadRot(yaw);
+        maid.setYBodyRot(yaw);
+        maid.setXRot(pitch);
     }
 
     private static void retreatFrom(EntityMaid maid, LivingEntity target) {

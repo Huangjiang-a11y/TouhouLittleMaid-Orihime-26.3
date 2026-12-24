@@ -96,7 +96,11 @@ public interface IGeoRenderer<TState extends EntityRenderState, TData extends Ge
                 nz.mul(normal).normalize();
             }
 
-            if (mirrored != data.ctx.inventory()) {
+            // 26.4 的实体管线使用 PER_FACE_LIGHTING，shader 会按 gl_FrontFacing 决定受光正负。
+            // 镜像 cube 的 dx 为负，几何顶点缠绕方向与法线方向相反；这里翻转法线的同时必须
+            // 一起反转每个面的顶点提交顺序，否则可见面变背面、取到 -light 而发黑。
+            boolean flipWinding = mirrored != data.ctx.inventory();
+            if (flipWinding) {
                 nx.mul(-1);
                 ny.mul(-1);
                 nz.mul(-1);
@@ -104,164 +108,87 @@ public interface IGeoRenderer<TState extends EntityRenderState, TData extends Ge
 
             if ((faces & 0b000001) != 0) // DOWN
             {
-                buffer.addVertex(C101.x, C101.y, C101.z)
-                        .setColor(color)
-                        .setUv(mesh.downU0(i), mesh.downV1(i))
-                        .setOverlay(packedOverlay)
-                        .setLight(packedLight)
-                        .setNormal(-ny.x, -ny.y, -ny.z);
-                buffer.addVertex(C001.x, C001.y, C001.z)
-                        .setColor(color)
-                        .setUv(mesh.downU1(i), mesh.downV1(i))
-                        .setOverlay(packedOverlay)
-                        .setLight(packedLight)
-                        .setNormal(-ny.x, -ny.y, -ny.z);
-                buffer.addVertex(C000.x, C000.y, C000.z)
-                        .setColor(color)
-                        .setUv(mesh.downU1(i), mesh.downV0(i))
-                        .setOverlay(packedOverlay)
-                        .setLight(packedLight)
-                        .setNormal(-ny.x, -ny.y, -ny.z);
-                buffer.addVertex(C100.x, C100.y, C100.z)
-                        .setColor(color)
-                        .setUv(mesh.downU0(i), mesh.downV0(i))
-                        .setOverlay(packedOverlay)
-                        .setLight(packedLight)
-                        .setNormal(-ny.x, -ny.y, -ny.z);
+                emitQuad(buffer, flipWinding,
+                        C101, mesh.downU0(i), mesh.downV1(i),
+                        C001, mesh.downU1(i), mesh.downV1(i),
+                        C000, mesh.downU1(i), mesh.downV0(i),
+                        C100, mesh.downU0(i), mesh.downV0(i),
+                        color, packedOverlay, packedLight, -ny.x, -ny.y, -ny.z);
             }
             if ((faces & 0b000010) != 0) // UP
             {
-                buffer.addVertex(C110.x, C110.y, C110.z)
-                        .setColor(color)
-                        .setUv(mesh.upU0(i), mesh.upV1(i))
-                        .setOverlay(packedOverlay)
-                        .setLight(packedLight)
-                        .setNormal(ny.x, ny.y, ny.z);
-                buffer.addVertex(C010.x, C010.y, C010.z)
-                        .setColor(color)
-                        .setUv(mesh.upU1(i), mesh.upV1(i))
-                        .setOverlay(packedOverlay)
-                        .setLight(packedLight)
-                        .setNormal(ny.x, ny.y, ny.z);
-                buffer.addVertex(C011.x, C011.y, C011.z)
-                        .setColor(color)
-                        .setUv(mesh.upU1(i), mesh.upV0(i))
-                        .setOverlay(packedOverlay)
-                        .setLight(packedLight)
-                        .setNormal(ny.x, ny.y, ny.z);
-                buffer.addVertex(C111.x, C111.y, C111.z)
-                        .setColor(color)
-                        .setUv(mesh.upU0(i), mesh.upV0(i))
-                        .setOverlay(packedOverlay)
-                        .setLight(packedLight)
-                        .setNormal(ny.x, ny.y, ny.z);
+                emitQuad(buffer, flipWinding,
+                        C110, mesh.upU0(i), mesh.upV1(i),
+                        C010, mesh.upU1(i), mesh.upV1(i),
+                        C011, mesh.upU1(i), mesh.upV0(i),
+                        C111, mesh.upU0(i), mesh.upV0(i),
+                        color, packedOverlay, packedLight, ny.x, ny.y, ny.z);
             }
             if ((faces & 0b000100) != 0) // NORTH
             {
-                buffer.addVertex(C100.x, C100.y, C100.z)
-                        .setColor(color)
-                        .setUv(mesh.northU0(i), mesh.northV1(i))
-                        .setOverlay(packedOverlay)
-                        .setLight(packedLight)
-                        .setNormal(-nz.x, -nz.y, -nz.z);
-                buffer.addVertex(C000.x, C000.y, C000.z)
-                        .setColor(color)
-                        .setUv(mesh.northU1(i), mesh.northV1(i))
-                        .setOverlay(packedOverlay)
-                        .setLight(packedLight)
-                        .setNormal(-nz.x, -nz.y, -nz.z);
-                buffer.addVertex(C010.x, C010.y, C010.z)
-                        .setColor(color)
-                        .setUv(mesh.northU1(i), mesh.northV0(i))
-                        .setOverlay(packedOverlay)
-                        .setLight(packedLight)
-                        .setNormal(-nz.x, -nz.y, -nz.z);
-                buffer.addVertex(C110.x, C110.y, C110.z)
-                        .setColor(color)
-                        .setUv(mesh.northU0(i), mesh.northV0(i))
-                        .setOverlay(packedOverlay)
-                        .setLight(packedLight)
-                        .setNormal(-nz.x, -nz.y, -nz.z);
+                emitQuad(buffer, flipWinding,
+                        C100, mesh.northU0(i), mesh.northV1(i),
+                        C000, mesh.northU1(i), mesh.northV1(i),
+                        C010, mesh.northU1(i), mesh.northV0(i),
+                        C110, mesh.northU0(i), mesh.northV0(i),
+                        color, packedOverlay, packedLight, -nz.x, -nz.y, -nz.z);
             }
             if ((faces & 0b001000) != 0) // SOUTH
             {
-                buffer.addVertex(C001.x, C001.y, C001.z)
-                        .setColor(color)
-                        .setUv(mesh.southU0(i), mesh.southV1(i))
-                        .setOverlay(packedOverlay)
-                        .setLight(packedLight)
-                        .setNormal(nz.x, nz.y, nz.z);
-                buffer.addVertex(C101.x, C101.y, C101.z)
-                        .setColor(color)
-                        .setUv(mesh.southU1(i), mesh.southV1(i))
-                        .setOverlay(packedOverlay)
-                        .setLight(packedLight)
-                        .setNormal(nz.x, nz.y, nz.z);
-                buffer.addVertex(C111.x, C111.y, C111.z)
-                        .setColor(color)
-                        .setUv(mesh.southU1(i), mesh.southV0(i))
-                        .setOverlay(packedOverlay)
-                        .setLight(packedLight)
-                        .setNormal(nz.x, nz.y, nz.z);
-                buffer.addVertex(C011.x, C011.y, C011.z)
-                        .setColor(color)
-                        .setUv(mesh.southU0(i), mesh.southV0(i))
-                        .setOverlay(packedOverlay)
-                        .setLight(packedLight)
-                        .setNormal(nz.x, nz.y, nz.z);
+                emitQuad(buffer, flipWinding,
+                        C001, mesh.southU0(i), mesh.southV1(i),
+                        C101, mesh.southU1(i), mesh.southV1(i),
+                        C111, mesh.southU1(i), mesh.southV0(i),
+                        C011, mesh.southU0(i), mesh.southV0(i),
+                        color, packedOverlay, packedLight, nz.x, nz.y, nz.z);
             }
             if ((faces & 0b010000) != 0) { // WEST
-                buffer.addVertex(C000.x, C000.y, C000.z)
-                        .setColor(color)
-                        .setUv(mesh.westU0(i), mesh.westV1(i))
-                        .setOverlay(packedOverlay)
-                        .setLight(packedLight)
-                        .setNormal(-nx.x, -nx.y, -nx.z);
-                buffer.addVertex(C001.x, C001.y, C001.z)
-                        .setColor(color)
-                        .setUv(mesh.westU1(i), mesh.westV1(i))
-                        .setOverlay(packedOverlay)
-                        .setLight(packedLight)
-                        .setNormal(-nx.x, -nx.y, -nx.z);
-                buffer.addVertex(C011.x, C011.y, C011.z)
-                        .setColor(color)
-                        .setUv(mesh.westU1(i), mesh.westV0(i))
-                        .setOverlay(packedOverlay)
-                        .setLight(packedLight)
-                        .setNormal(-nx.x, -nx.y, -nx.z);
-                buffer.addVertex(C010.x, C010.y, C010.z)
-                        .setColor(color)
-                        .setUv(mesh.westU0(i), mesh.westV0(i))
-                        .setOverlay(packedOverlay)
-                        .setLight(packedLight)
-                        .setNormal(-nx.x, -nx.y, -nx.z);
+                emitQuad(buffer, flipWinding,
+                        C000, mesh.westU0(i), mesh.westV1(i),
+                        C001, mesh.westU1(i), mesh.westV1(i),
+                        C011, mesh.westU1(i), mesh.westV0(i),
+                        C010, mesh.westU0(i), mesh.westV0(i),
+                        color, packedOverlay, packedLight, -nx.x, -nx.y, -nx.z);
             }
             if ((faces & 0b100000) != 0) { // EAST
-                buffer.addVertex(C101.x, C101.y, C101.z)
-                        .setColor(color)
-                        .setUv(mesh.eastU0(i), mesh.eastV1(i))
-                        .setOverlay(packedOverlay)
-                        .setLight(packedLight)
-                        .setNormal(nx.x, nx.y, nx.z);
-                buffer.addVertex(C100.x, C100.y, C100.z)
-                        .setColor(color)
-                        .setUv(mesh.eastU1(i), mesh.eastV1(i))
-                        .setOverlay(packedOverlay)
-                        .setLight(packedLight)
-                        .setNormal(nx.x, nx.y, nx.z);
-                buffer.addVertex(C110.x, C110.y, C110.z)
-                        .setColor(color)
-                        .setUv(mesh.eastU1(i), mesh.eastV0(i))
-                        .setOverlay(packedOverlay)
-                        .setLight(packedLight)
-                        .setNormal(nx.x, nx.y, nx.z);
-                buffer.addVertex(C111.x, C111.y, C111.z)
-                        .setColor(color)
-                        .setUv(mesh.eastU0(i), mesh.eastV0(i))
-                        .setOverlay(packedOverlay)
-                        .setLight(packedLight)
-                        .setNormal(nx.x, nx.y, nx.z);
+                emitQuad(buffer, flipWinding,
+                        C101, mesh.eastU0(i), mesh.eastV1(i),
+                        C100, mesh.eastU1(i), mesh.eastV1(i),
+                        C110, mesh.eastU1(i), mesh.eastV0(i),
+                        C111, mesh.eastU0(i), mesh.eastV0(i),
+                        color, packedOverlay, packedLight, nx.x, nx.y, nx.z);
             }
+        }
+    }
+
+    static void emitVertex(VertexConsumer buffer, Vector3f corner, float u, float v,
+                           int color, int packedOverlay, int packedLight,
+                           float nx, float ny, float nz) {
+        buffer.addVertex(corner.x, corner.y, corner.z)
+                .setColor(color)
+                .setUv(u, v)
+                .setOverlay(packedOverlay)
+                .setLight(packedLight)
+                .setNormal(nx, ny, nz);
+    }
+
+    static void emitQuad(VertexConsumer buffer, boolean flipWinding,
+                         Vector3f c0, float u0, float v0,
+                         Vector3f c1, float u1, float v1,
+                         Vector3f c2, float u2, float v2,
+                         Vector3f c3, float u3, float v3,
+                         int color, int packedOverlay, int packedLight,
+                         float nx, float ny, float nz) {
+        if (flipWinding) {
+            emitVertex(buffer, c3, u3, v3, color, packedOverlay, packedLight, nx, ny, nz);
+            emitVertex(buffer, c2, u2, v2, color, packedOverlay, packedLight, nx, ny, nz);
+            emitVertex(buffer, c1, u1, v1, color, packedOverlay, packedLight, nx, ny, nz);
+            emitVertex(buffer, c0, u0, v0, color, packedOverlay, packedLight, nx, ny, nz);
+        } else {
+            emitVertex(buffer, c0, u0, v0, color, packedOverlay, packedLight, nx, ny, nz);
+            emitVertex(buffer, c1, u1, v1, color, packedOverlay, packedLight, nx, ny, nz);
+            emitVertex(buffer, c2, u2, v2, color, packedOverlay, packedLight, nx, ny, nz);
+            emitVertex(buffer, c3, u3, v3, color, packedOverlay, packedLight, nx, ny, nz);
         }
     }
 

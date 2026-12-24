@@ -58,7 +58,7 @@ public final class GeoModelState {
             var poseStateCache = new PoseStack.Pose();
             visit(renderBoneIndices, (bone, transform) -> {
                 poseStateCache.set(poseState);
-                poseStateCache.pose().mul(transform);
+                poseStateCache.mulPose(transform);
                 visitor.accept(bone, poseStateCache);
             });
         }

@@ -7,6 +7,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.item.ThrowablePotionItem;
 
@@ -68,8 +69,9 @@ public class InnerClassify {
             return "spear";
         }
         // 因为命名冲突问题，故将其修改为 lance 骑枪
-        // 矛没有具体的物品类，仅能通过 tag 区分
-        if (itemInHand.is(ItemTags.SPEARS)) {
+        // 矛没有具体的物品类，仅能通过 tag 区分；26.4 起长矛也有独立的 SPEAR 使用动画，
+        // 同样归到 lance，不能再被旧三叉戟的 "spear" 动画名接走
+        if (itemInHand.is(ItemTags.SPEARS) || itemInHand.getUseAnimation() == ItemUseAnimation.SPEAR) {
             return "lance";
         }
         return EMPTY;
