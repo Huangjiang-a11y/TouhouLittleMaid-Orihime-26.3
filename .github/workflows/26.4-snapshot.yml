@@ -51,6 +51,17 @@ jobs:
           key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
           restore-keys: ${{ runner.os }}-gradle-
 
+      - name: Check forbidden AI attribution
+        run: |
+          if git log -1 --pretty=%B | grep -Eiq 'clau[^a-z]?de'; then
+            echo "ERROR: 提交信息包含禁用字样。" >&2
+            exit 1
+          fi
+          if grep -RIlEiq --exclude-dir=.git --exclude-dir=build --exclude-dir=libs 'clau[^a-z]?de' .; then
+            echo "ERROR: 仓库文本文件包含禁用字样。" >&2
+            exit 1
+          fi
+
       # 第三方兼容用的 jar 不随仓库分发（都是别人发布的构建产物），构建前按固定版本下载并校验
       - name: Download compat jars
         run: |
