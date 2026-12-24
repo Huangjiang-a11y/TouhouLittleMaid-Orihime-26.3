@@ -24,7 +24,7 @@ public abstract class ParrotMixin {
             method = "imitateNearbyMobs",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/Mob;isSilent()Z"
+                    target = "Lnet/minecraft/world/entity/Mob;getType()Lnet/minecraft/world/entity/EntityType;"
             ),
             cancellable = true
     )

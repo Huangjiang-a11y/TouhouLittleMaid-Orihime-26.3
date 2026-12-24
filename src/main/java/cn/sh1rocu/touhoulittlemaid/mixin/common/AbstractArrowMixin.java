@@ -34,7 +34,7 @@ public abstract class AbstractArrowMixin extends Entity {
             value = "INVOKE",
             target = "Lnet/minecraft/world/entity/projectile/arrow/AbstractArrow;hitTargetsOrDeflectSelf(Ljava/util/Collection;)Lnet/minecraft/world/entity/projectile/ProjectileDeflection;"
     ), cancellable = true)
-    private void tlm$onProjectileImpact(CallbackInfo ci, @Local EntityHitResult firstEntityHit) {
+    private void tlm$onProjectileImpact(BlockHitResult blockHitResult, CallbackInfo ci, @Local EntityHitResult firstEntityHit) {
         if (firstEntityHit.getType() != HitResult.Type.MISS) {
             if (EventHooks.onProjectileImpact((AbstractArrow) (Object) this, firstEntityHit)) {
                 ci.cancel();
