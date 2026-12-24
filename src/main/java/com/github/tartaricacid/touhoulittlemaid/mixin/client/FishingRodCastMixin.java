@@ -20,7 +20,7 @@ public class FishingRodCastMixin {
             at = @At("HEAD"),
             cancellable = true
     )
-    private static void tlm$get(
+    private void tlm$get(
             ItemStack itemStack, ClientLevel level, LivingEntity owner, int seed,
             ItemDisplayContext displayContext, CallbackInfoReturnable<Boolean> cir
     ) {
