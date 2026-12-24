@@ -35,6 +35,7 @@
     "client.ClientPacketListenerMixin",
     "client.DrawableGizmoPrimitives$TextMixin",
     "client.DrawableGizmoPrimitivesMixin",
+    "client.EntityRenderersMixin",
     "client.FishingRodCastMixin",
     "client.GizmoFeatureRendererMixin",
     "client.GizmoFeatureRendererMixin$GlyphVisitorMixin",

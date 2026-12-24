@@ -21,7 +21,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
-import net.minecraft.world.entity.EntityTypes;
 
 public final class InitEntitiesRender {
     public static void onEntityRenderers() {
@@ -38,10 +37,9 @@ public final class InitEntitiesRender {
         registerEntity(EntityBroom.TYPE, EntityBroomRender::new);
         registerEntity(MaidFishingHook.TYPE, MaidFishingHookRenderer::new);
 
-        // 原版替换（由 VanillaConfig 控制开关，与 1.21.1 一致）
-        registerEntity(EntityTypes.SLIME, EntityYukkuriSlimeRender::new);
-        registerEntity(EntityTypes.MAGMA_CUBE, EntityMarisaYukkuriSlimeRender::new);
-        registerEntity(EntityTypes.EXPERIENCE_ORB, ReplaceExperienceOrbRenderer::new);
+        // 原版史莱姆 / 岩浆怪 / 经验球的渲染器替换：
+        // 26.4 的 ENTITY_RENDERER 是普通注册表，不允许覆盖原版键，
+        // 由 EntityRenderersMixin 在 createEntityRenderers 时替换提供者。
 
         registerBlockEntity(InitBlocks.ALTAR_BE, AltarRenderer::new);
         registerBlockEntity(InitBlocks.STATUE_BE, StatueRenderer::new);
