@@ -2,14 +2,14 @@ package com.github.tartaricacid.touhoulittlemaid.command.subcommand;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.network.chat.Component;
@@ -33,8 +33,8 @@ public class MaidCommand {
         LiteralArgumentBuilder<CommandSourceStack> noAi = Commands.literal(NO_AI_NAME);
         LiteralArgumentBuilder<CommandSourceStack> xp = Commands.literal(XP);
 
-        RequiredArgumentBuilder<CommandSourceStack, Boolean> booleanResult = Commands.argument(RESULT_NAME, BoolArgumentType.bool());
-        RequiredArgumentBuilder<CommandSourceStack, Integer> intResult = Commands.argument(RESULT_NAME, IntegerArgumentType.integer());
+        RequiredArgumentBuilder<CommandSourceStack, Boolean> booleanResult = Commands.argument(RESULT_NAME, BooleanArgument.bool());
+        RequiredArgumentBuilder<CommandSourceStack, Integer> intResult = Commands.argument(RESULT_NAME, IntegerArgument.integer());
 
         pack.then(targets.then(noAi.then(booleanResult.executes(MaidCommand::handleMaidNoAi))));
         pack.then(targets.then(xp.then(intResult.executes(MaidCommand::handleMaidXp))));
@@ -44,7 +44,7 @@ public class MaidCommand {
 
     private static int handleMaidNoAi(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         Collection<? extends Entity> entities = EntityArgument.getEntities(context, TARGETS_NAME);
-        boolean noAi = BoolArgumentType.getBool(context, RESULT_NAME);
+        boolean noAi = BooleanArgument.getBool(context, RESULT_NAME);
         int[] count = {0};
         for (Entity entity : entities) {
             if (entity instanceof EntityMaid maid) {
@@ -61,7 +61,7 @@ public class MaidCommand {
 
     private static int handleMaidXp(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         Collection<? extends Entity> entities = EntityArgument.getEntities(context, TARGETS_NAME);
-        int xpCount = IntegerArgumentType.getInteger(context, RESULT_NAME);
+        int xpCount = IntegerArgument.getInteger(context, RESULT_NAME);
         int[] count = {0};
         for (Entity entity : entities) {
             if (entity instanceof EntityMaid maid) {

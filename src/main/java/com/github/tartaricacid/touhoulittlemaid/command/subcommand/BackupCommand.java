@@ -3,7 +3,6 @@ package com.github.tartaricacid.touhoulittlemaid.command.subcommand;
 import com.github.tartaricacid.touhoulittlemaid.util.MaidItemStorageHelper;
 import com.github.tartaricacid.touhoulittlemaid.world.backups.MaidBackupsManager;
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -11,6 +10,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.UuidArgument;
 import net.minecraft.commands.arguments.selector.EntitySelector;
@@ -40,7 +40,7 @@ public class BackupCommand {
 
         RequiredArgumentBuilder<CommandSourceStack, EntitySelector> player = Commands.argument(PLAYER_NAME, EntityArgument.player());
         RequiredArgumentBuilder<CommandSourceStack, UUID> maidUuid = Commands.argument(MAID_UUID, UuidArgument.uuid());
-        RequiredArgumentBuilder<CommandSourceStack, String> fileName = Commands.argument(FILE_NAME, StringArgumentType.string());
+        RequiredArgumentBuilder<CommandSourceStack, String> fileName = Commands.argument(FILE_NAME, StringArgument.string());
 
         root.then(get.then(player.executes(BackupCommand::handlePlayerMaidIndex)));
         root.then(get.then(player.then(maidUuid.executes(BackupCommand::handlePlayerMaid))));
@@ -59,7 +59,7 @@ public class BackupCommand {
     private static void reply(CommandContext<CommandSourceStack> context, ServerPlayer player, Component message) {
         context.getSource().sendSuccess(() -> message, false);
         if (context.getSource().getEntity() != player) {
-            reply(context, player, message);
+            player.sendSystemMessage(message);
         }
     }
 
@@ -157,7 +157,7 @@ public class BackupCommand {
     private static int handlePlayerMaidFile(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = EntityArgument.getPlayer(context, PLAYER_NAME);
         UUID uuid = UuidArgument.getUuid(context, MAID_UUID);
-        String fileName = StringArgumentType.getString(context, FILE_NAME);
+        String fileName = StringArgument.getString(context, FILE_NAME);
 
         CompoundTag backupData = MaidBackupsManager.getMaidBackFile(player, uuid, fileName);
         if (backupData.isEmpty()) {
