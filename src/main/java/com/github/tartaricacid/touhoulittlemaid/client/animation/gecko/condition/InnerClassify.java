@@ -69,8 +69,8 @@ public class InnerClassify {
             return "spear";
         }
         // 因为命名冲突问题，故将其修改为 lance 骑枪
-        // 矛没有具体的物品类，仅能通过 tag 区分；26.4 起长矛也有独立的 SPEAR 使用动画，
-        // 同样归到 lance，不能再被旧三叉戟的 "spear" 动画名接走
+        // 矛没有具体的物品类，仅能通过 tag 区分；26.4 起长矛也有独立的 SPEAR 使用动画。
+        // 模型包若提供了 *:lance 变体则优先使用；没有时由 Conditional* 按 SPEAR 回落到 *:spear。
         if (itemInHand.is(ItemTags.SPEARS) || itemInHand.getUseAnimation() == ItemUseAnimation.SPEAR) {
             return "lance";
         }

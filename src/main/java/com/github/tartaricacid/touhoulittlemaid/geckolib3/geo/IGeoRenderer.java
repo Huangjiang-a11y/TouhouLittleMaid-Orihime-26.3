@@ -96,9 +96,9 @@ public interface IGeoRenderer<TState extends EntityRenderState, TData extends Ge
                 nz.mul(normal).normalize();
             }
 
-            // 26.4 的实体管线使用 PER_FACE_LIGHTING，shader 会按 gl_FrontFacing 决定受光正负。
-            // 镜像 cube 的 dx 为负，几何顶点缠绕方向与法线方向相反；这里翻转法线的同时必须
-            // 一起反转每个面的顶点提交顺序，否则可见面变背面、取到 -light 而发黑。
+            // 镜像 cube 的 dx 为负，计算出的面法线指向内部，取反后才是外向法线。
+            // 同时反转顶点顺序保持几何绕序与法线一致（Gecko 使用无剔除、DEFAULT 光照管线，
+            // 光照只取法线，不依赖 gl_FrontFacing）。
             boolean flipWinding = mirrored != data.ctx.inventory();
             if (flipWinding) {
                 nx.mul(-1);
@@ -196,7 +196,7 @@ public interface IGeoRenderer<TState extends EntityRenderState, TData extends Ge
     default RenderType getRenderType(GeckoRenderData data, boolean visible, boolean glowing) {
         var ctx = data.ctx;
         if (visible || (!ctx.level()) || ctx.irisShadow()) {
-            return RenderTypes.entityCutout(data.texture);
+            return GeckoRenderTypes.entityCutout(data.texture);
         }
         if (glowing) {
             return RenderTypes.outline(data.texture);
